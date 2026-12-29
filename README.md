@@ -1,6 +1,6 @@
 # TinyMachines packs
 
-Software that a [TinyMachines](https://github.com/auser/tinymachines) machine can
+Software that a [TinyMachines](https://github.com/tinylabscom/tinymachines) machine can
 include without building it: each pack is one signed `.tinypack` file. This
 repository holds the recipes that make the packs. The pack format and every check
 on it are in TinyMachines, which does not depend on this repository.
@@ -116,7 +116,7 @@ tinymachine package seal --program app --base disk-packs --pack python app.tinym
 Linux, make one with `tinymachine base seal-fixture --software-mount` and name it in
 `owner-build.toml`. To run the machine from a config file, add a `[[packs]]` entry
 with the publisher's trust; the
-[TinyMachines README](https://github.com/auser/tinymachines#readme) shows both.
+[TinyMachines README](https://github.com/tinylabscom/tinymachines#readme) shows both.
 
 ## Run Python in a machine
 
