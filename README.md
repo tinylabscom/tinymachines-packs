@@ -188,6 +188,7 @@ patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 ## Update the pins
 
 Edit `packages.txt`, update `licenses` to match, build, and put the new digests in
-`disks.txt`. Alpine deletes superseded packages, so also add each new one to this
+`disks.txt`. Put the release's name in `python/VERSION`: Python's version, then `-r`
+and a number that goes up with each release of ours. Alpine deletes superseded packages, so also add each new one to this
 repository's `sources` release, named by its SHA-256. `build.sh` falls back to that
 copy. When a GPL or LGPL package there changes, add its source and recipe too.
