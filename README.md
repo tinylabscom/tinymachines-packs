@@ -99,6 +99,14 @@ Take the pack for the guest's architecture, `aarch64` or `x86_64`. For
 from the page you downloaded the pack from: it is what decides whom you trust. The
 command verifies the pack and adds it to your `owner-build.toml`.
 
+Releases after `python/3.14.11-r0` also carry GitHub's record of the workflow that made
+them, which does not depend on our key:
+
+```sh
+gh attestation verify python-aarch64.tinypack -R tinylabscom/tinymachines-packs \
+  --signer-workflow tinylabscom/tinymachines-packs/.github/workflows/release.yml
+```
+
 Then seal it into a machine with a Linux program you compiled:
 
 ```sh
@@ -170,9 +178,11 @@ Keep `python.key` out of repositories and CI.
 
 The **Release disks** workflow starts when `python/VERSION` or
 `python/tinymachines.rev` changes on `main`, or when you run it. Approve it. It builds and checks
-the disks, drafts a release named `python/VERSION`, then signs both packs, boots
-the `x86_64` one with a Python script and publishes. The `aarch64` pack is not
-boot-tested. A published release cannot be changed.
+the disks, drafts a release named `python/VERSION`, then signs both packs and boots
+the `x86_64` one with a Python script. The `aarch64` pack is not boot-tested. Last, it
+attests that this workflow made both packs and publishes them, with notes that give the
+key ID, the digests, the recipe's revision and the Alpine packages. A published release
+cannot be changed.
 
 [`python/tinymachines.rev`](python/tinymachines.rev) is the TinyMachines revision
 that signs and boots. Change it in a pull request to use a newer one.

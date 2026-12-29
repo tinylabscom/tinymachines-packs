@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Sign the drafted disks, boot the x86_64 pack with a Python script, and publish.
+# Sign the drafted disks, boot the x86_64 pack with a Python script, and add both
+# packs to the draft, which publish.sh then publishes.
 # The Release disks workflow runs this once the owner approves the run.
 # usage: python/release.sh KEY_FILE TINYMACHINE FIXTURES_DIR (x86_64 Linux with KVM)
 # FIXTURES_DIR is `tools/seed/linux-fixtures.sh`'s `fixtures` directory in TinyMachines.
@@ -81,13 +82,7 @@ result=$("$cli" machine run app.tinymachine --config run.toml --input input --js
 grep -q '"stdout":"BOOTED\\n"' <<< "$result" || die "the pack did not run a script: $result"
 echo "It ran a Python script."
 
+# publish.sh takes only packs with these digests.
+{ echo 'packs<<END'; shasum -a 256 python-*.tinypack; echo END; } >> "${GITHUB_OUTPUT:-/dev/stdout}"
 cd "$here"
 gh release upload "$tag" "$work"/python-*.tinypack --clobber
-for asset in python-aarch64.ext4 python-x86_64.ext4 SHA256SUMS; do
-  gh release delete-asset "$tag" "$asset" --yes
-done
-# Nothing someone else put in the draft goes out, and the tag names this revision.
-assets=$(gh release view "$tag" --json assets --jq '[.assets[].name] | sort | join(" ")')
-[[ $assets == "python-aarch64.tinypack python-x86_64.tinypack" ]] || die "unexpected files in $tag: $assets"
-gh release edit "$tag" --target "$(git rev-parse HEAD)" --draft=false --notes "Signed Python packs. aarch64 was not boot-tested."
-echo "Published $tag"
