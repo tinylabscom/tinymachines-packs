@@ -31,6 +31,8 @@ pr *ARGS:
     branch=$(git symbolic-ref --short HEAD)
     [[ $branch != main ]] || { echo "Commit to a branch first, not main" >&2; exit 1; }
     [[ -z $(git status --porcelain) ]] || { echo "Commit or stash your changes first" >&2; exit 1; }
+    # gh takes the title and body from the commits since origin/main.
+    git fetch -q origin main
     git push -u origin "$branch"
     url=$(gh pr list --head "$branch" --state open --json url --jq '.[].url')
     if [[ -n $url ]]; then
