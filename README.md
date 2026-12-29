@@ -61,12 +61,13 @@ name them, into one `.tinymachine` file:
   than one silently replacing the other.
 - Every pack's minimum memory must be met. If you set no amount, the last pack that
   suggests one decides.
-- The result is a new base that lists the exact packs, signed with your key. Each
-  publisher's manifest and signature go into the machine unchanged.
+- The result is a new base, signed with your key, that contains the archives' files
+  and names the exact disks. Each publisher's manifest and signature also go into the
+  machine unchanged.
 
 **At launch.** Before anything boots, TinyMachines checks the signatures on the
-program, the base and each pack against your trust, and that the packs are the ones
-the base lists. Revoking a publisher's key therefore also stops machines already
+program, the base and each pack against your trust, and that the disks are the ones
+the base names. Revoking a publisher's key therefore also stops machines already
 sealed with its packs. A disk's contents are checked block by block as the guest
 reads them, by the guest's kernel on Linux and by TinyMachines on a Mac: a changed
 block gives a read error, never changed data.
