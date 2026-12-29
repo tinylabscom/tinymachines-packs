@@ -139,11 +139,14 @@ The other packages are permissive, and SQLite is public domain.
 The license texts are in [`python/licenses`](python/licenses), from each project's
 own release, and in `/licenses` on the disk. Python's is
 `/usr/lib/python3.14/LICENSE.txt`. The `sources` release does hold GPL packages:
-the pinned `e2fsprogs` that builds the disk, which is not on it.
+the pinned `e2fsprogs` that builds the disk, which is not on it. Their
+source is in the same release: `e2fsprogs-1.47.4.tar.gz` and
+`util-linux-2.42.4.tar.xz` (for `libblkid`), each with the Alpine recipe and
+patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 
 ## Update the pins
 
 Edit `packages.txt`, update `licenses` to match, build, and put the new digests in
 `disks.txt`. Alpine deletes superseded packages, so also add each new one to this
 repository's `sources` release, named by its SHA-256. `build.sh` falls back to that
-copy.
+copy. When a GPL or LGPL package there changes, add its source and recipe too.
