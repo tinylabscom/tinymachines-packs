@@ -10,7 +10,7 @@ on it are in TinyMachines, which does not depend on this repository.
 | [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
 
 Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
-under its name, such as `python/python-3.14.11-r0`. The boots above used the signed
+under its name, such as `python/3.14.11-r0`. The boots above used the signed
 packs in that release, once, on 2026-12-29; CI rebuilds the disks but boots nothing.
 
 ## Official signing key
@@ -25,25 +25,59 @@ db1de3acb92e8a816689ae36485bb2a34c0672a73a30f383bcbe8dc504440af0777bc50949f56905
 Compare the ID with one you got from us some other way: whoever could change this
 repository could change both.
 
-## How a pack works
+## How packs work
 
-- **Contents.** A pack holds a read-only disk, which the guest mounts at
-  `/software/NAME`, or a small archive of files. Beside it is a manifest with the
-  pack's name, publisher, guest architecture, memory needs and the contents' digest.
-- **Signed.** The publisher signs the manifest. A pack never carries its own trust:
-  you give TinyMachines the publisher's key and its ID.
-- **Composable.** A machine takes up to four packs, in the order you name them. The
-  build refuses packs that conflict. Each publisher's signature stays in the machine.
-- **Checked again at launch.** The kernel and base that boot are signed too. A
-  launch checks the machine, its base and every pack against your trust, and
-  refuses a changed byte. The guest checks each disk block as it reads it.
-- **Software only.** A pack cannot choose the program that runs, open the network
-  or carry credentials.
+A pack is software someone else built and signed, ready to go into your machine. You
+do not build it, and you do not have to trust wherever you downloaded it from.
+
+```mermaid
+flowchart LR
+  P["Publisher signs a pack"] --> I["You install it with the publisher's key ID"]
+  I --> S["You seal your program, a base and packs into one machine"]
+  S --> L["Launch checks every signature, then boots"]
+  L --> G["Your program finds the software at /software/NAME"]
+```
+
+**What is in the file.** A `.tinypack` is a signed manifest followed by the software.
+The manifest gives the pack's name, publisher, guest architecture, memory needs and
+the software's digest. The software is one of:
+
+- a **disk**: a read-only ext4 image, up to 512 MiB, that the guest mounts at
+  `/software/NAME`. It stays a disk, so nothing is unpacked into memory. Python is one;
+- a **file archive**: up to 4 MiB of files that are added to the guest's root
+  filesystem under `/opt/tinymachine`.
+
+**Whom you trust.** A pack names its publisher but cannot vouch for itself. When you
+install one, you give the publisher's public key and that key's ID. TinyMachines
+then checks the signature and every byte, and trusts that key for packs only. A
+project cannot add a publisher; only the owner of the computer can.
+
+**Putting packs together.** `package seal` combines your program, a signed base (the
+Linux kernel and first program that boot) and up to four packs, in the order you
+name them, into one `.tinymachine` file:
+
+- Disks sit side by side, each under its own name. Two with one name are refused.
+- Archives share one filesystem. Two that contain the same file are refused, rather
+  than one silently replacing the other.
+- Every pack's minimum memory must be met. If you set no amount, the last pack that
+  suggests one decides.
+- The result is a new base that lists the exact packs, signed with your key. Each
+  publisher's manifest and signature go into the machine unchanged.
+
+**At launch.** Before anything boots, TinyMachines checks the signatures on the
+program, the base and each pack against your trust, and that the packs are the ones
+the base lists. Revoking a publisher's key therefore also stops machines already
+sealed with its packs. A disk's contents are checked block by block as the guest
+reads them, by the guest's kernel on Linux and by TinyMachines on a Mac: a changed
+block gives a read error, never changed data.
+
+**What a pack cannot do.** It does not choose the program that runs, open the network,
+carry credentials or change another pack. Your program decides whether to use it.
 
 ## Install a pack
 
 ```sh
-gh release download python/python-3.14.11-r0 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+gh release download python/3.14.11-r0 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
@@ -123,7 +157,7 @@ Keep `python-key.der` out of repositories and CI.
 ## Release
 
 1. Run the **Release disks** workflow. It builds and checks both disks and puts them
-   in a draft release named `python/python-VERSION`, unsigned.
+   in a draft release named `python/VERSION`, unsigned.
 2. Sign each disk as above, with `--publisher tinylabscom`, on the machine that holds
    the official key. That key never goes to CI, so this step stays manual.
 3. Upload both `.tinypack` files to the draft. Install and boot them.

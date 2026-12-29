@@ -28,7 +28,7 @@ jobs:
           for arch in aarch64 x86_64; do mv "$arch.ext4" "python-$arch.ext4"; done
           sha256sum *.ext4 > SHA256SUMS
           # A draft needs no tag yet, so a second run would silently draft another.
-          tag=python/python-$version
+          tag=python/$version
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "$tag already exists" >&2; exit 1
           fi
