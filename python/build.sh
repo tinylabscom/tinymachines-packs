@@ -11,14 +11,19 @@ alpine=https://dl-cdn.alpinelinux.org/alpine/v3.25/main
 work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
 
+# fetch URL PIN FILE: download, or take our release's copy, and check the pin.
+fetch() {
+  curl -fsSL --retry 3 -o "$3" "$1" ||
+    # Alpine deletes superseded packages, so our release keeps a copy of each.
+    (cd "$here" && gh release download sources -p "$2" -O "$3" --clobber)
+  echo "$2  $3" | sha256sum -c --status || { echo "${1##*/} does not match its pin" >&2; exit 1; }
+}
+
 # unpack SET ALPINE_ARCH DIR: check each package against its pin, then extract it.
 unpack() {
   mkdir "$3"
   while read -r name pin; do
-    curl -fsSL --retry 3 -o "$work/apk" "$alpine/$2/$name" ||
-      # Alpine deletes superseded packages, so our release keeps a copy of each.
-      (cd "$here" && gh release download sources -p "$pin" -O "$work/apk" --clobber)
-    echo "$pin  $work/apk" | sha256sum -c --status || { echo "$name does not match its pin" >&2; exit 1; }
+    fetch "$alpine/$2/$name" "$pin" "$work/apk"
     # -p: the caller's umask must not decide what the guest may read.
     tar -xzpf "$work/apk" -C "$3" --exclude '.*' --warning=no-unknown-keyword
   done < <(awk -v set="$1" '$1 == set { print $2, $3 }' "$here/packages.txt")
@@ -26,20 +31,17 @@ unpack() {
 unpack "$arch" "$arch" "$work/root"
 unpack tools x86_64 "$work/tools"
 chmod 0755 "$work/root"
+# Name the loader and libraries inside Python itself, so that a `#!` line is all a
+# program needs: the guest has neither at the usual paths.
+fetch https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0-x86_64.tar.gz \
+  ce84f2447fb7a8679e58bc54a20dc2b01b37b5802e12c57eece772a6f14bf3f0 "$work/patchelf.tar.gz"
+tar -xzf "$work/patchelf.tar.gz" -C "$work" ./bin/patchelf
+at=/software/python
+"$work/bin/patchelf" --set-interpreter "$at/lib/ld-musl-$arch.so.1" \
+  --set-rpath "$at/usr/lib:$at/lib" "$work/root/usr/bin/python3.14"
 # These need GPL libraries that packages.txt leaves out, and a program run in a
 # machine uses neither: line editing at a prompt, and mpdecimal's C++ interface.
 rm "$work/root"/usr/lib/python3.14/lib-dynload/readline.*.so "$work/root"/usr/lib/libmpdec++.so.*
-# Let a script start with `#!/software/python/bin/python3`. The kernel looks for the
-# loader where the interpreter says, and the loader for its libraries in ../etc. The
-# new path is no longer than the old one, so it is written over it.
-mkdir "$work/root/bin"
-ln -s "../lib/ld-musl-$arch.so.1" "$work/root/bin/ld"
-ln -s ../usr/bin/python3.14 "$work/root/bin/python3"
-echo /software/python/lib:/software/python/usr/lib > "$work/root/etc/ld-musl-$arch.path"
-chmod 0644 "$work/root/etc/ld-musl-$arch.path"
-python=$work/root/usr/bin/python3.14 old=/lib/ld-musl-$arch.so.1 new=/software/python/bin/ld
-LC_ALL=C sed -i "s|$old\x00|$new$(printf '\\x00%.0s' $(seq $((${#old} - ${#new} + 1))))|" "$python"
-grep -qaF "$new" "$python"
 # Alpine's packages leave these texts out. Python's own is beside its library.
 install -d -m 0755 "$work/root/licenses"
 install -m 0644 "$here"/licenses/* "$work/root/licenses"
