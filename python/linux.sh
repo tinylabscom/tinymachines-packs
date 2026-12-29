@@ -27,7 +27,9 @@ if ! grep -q "^$vm Running$" <<< "$instances"; then
   else
     echo "Creating the Lima VM $vm, once" >&2
     # Plain: none of the Mac's directories or ports are shared with it.
-    limactl start --tty=false --plain --name "$vm" --cpus 2 --memory 2 --disk 10 template:ubuntu-24.04 >&2
+    limactl start --tty=false --plain --name "$vm" --cpus 2 --memory 1 --disk 4 \
+      --set '.provision += [{"mode": "system", "script":
+        "#!/bin/sh\nset -eu\napk add bash coreutils curl e2fsprogs-extra tar\n"}]' template:alpine-3.25 >&2
   fi
 fi
 
