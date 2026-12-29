@@ -1,7 +1,9 @@
 name: Release disks
 
-# Builds and checks the Python disks, then drafts a release for the owner to sign.
-# The signing key never comes here: a stolen CI account must not be able to sign.
+# Builds and checks the Python disks, drafts a release, and, once the owner
+# approves the run, signs, boot-tests and publishes it. The signing key and the
+# TinyMachines token are secrets of the `release` environment, so only an
+# approved run sees them.
 on:
   workflow_dispatch:
 
@@ -29,8 +31,51 @@ jobs:
           sha256sum *.ext4 > SHA256SUMS
           # A draft needs no tag yet, so a second run would silently draft another.
           tag=python/$version
-          if gh release view "$tag" > /dev/null 2>&1; then
-            echo "$tag already exists" >&2; exit 1
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null); then
+            [[ $draft == true ]] && exit 0
+            echo "$tag is already published" >&2; exit 1
           fi
           gh release create "$tag" ./* --draft --target "$GITHUB_SHA" \
             --title "Python $version" --notes "Unsigned disks, waiting to be signed."
+
+  sign:
+    needs: python
+    if: github.ref == 'refs/heads/main'
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Allow Firecracker on this runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc bison flex gcc-12 gpgv libelf-dev zlib1g-dev > /dev/null
+          sudo chmod 666 /dev/kvm
+          sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build TinyMachines and its guest
+        env:
+          TOKEN: ${{ secrets.TINYMACHINES_TOKEN }}
+        # This repository is public and TinyMachines is not: nothing of its
+        # build is logged or uploaded. To see a failure, build it yourself.
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth##* }"
+          git -c http.extraheader="$auth" clone -q --depth 1 \
+            https://github.com/auser/tinymachines "$RUNNER_TEMP/tm"
+          cd "$RUNNER_TEMP/tm"
+          { cargo build --locked --release --bin tinymachine &&
+            bash tools/seed/linux-fixtures.sh "$RUNNER_TEMP/guest"; } > "$RUNNER_TEMP/build.log" 2>&1 ||
+            { echo "TinyMachines did not build" >&2; exit 1; }
+      - name: Sign, boot and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          (umask 077; base64 -d <<< "$SIGNING_KEY" > "$RUNNER_TEMP/key.der")
+          trap 'rm -f "$RUNNER_TEMP/key.der"' EXIT
+          python/release.sh "$RUNNER_TEMP/key.der" \
+            "$RUNNER_TEMP/tm/target/release/tinymachine" "$RUNNER_TEMP/guest/fixtures"

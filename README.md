@@ -157,18 +157,15 @@ Keep `python.key` out of repositories and CI.
 
 ## Release
 
-On the Apple Silicon Mac that holds the official key, from a clean, up-to-date
-`main`, after `just builder` in TinyMachines:
+Run the **Release disks** workflow on `main` and approve it. It builds and checks
+the disks, drafts a release named `python/VERSION`, then signs both packs, boots
+the `x86_64` one with a Python script and publishes. The `aarch64` pack is not
+boot-tested. A published release cannot be changed.
 
-```sh
-TINYMACHINE=/path/to/tinymachine python/release.sh /path/to/python-pack-key.der
-```
-
-It runs the **Release disks** workflow if `python/VERSION` has no release yet,
-checks the drafted disks against [`python/disks.txt`](python/disks.txt), signs
-them, boots the `aarch64` pack with a Python script, uploads both packs and asks
-before publishing. A published release cannot be changed. The key never goes to
-CI. The `x86_64` pack is not boot-tested.
+The official key is a secret of the `release` environment, so whoever can approve
+a run can sign. The same environment holds `TINYMACHINES_TOKEN`, a read-only
+token for the TinyMachines repository. [`python/new-key.sh`](python/new-key.sh)
+replaces the key.
 
 ## Licenses
 
