@@ -10,8 +10,9 @@ on it are in TinyMachines, which does not depend on this repository.
 | [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
 
 Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
-under its name, such as `python/3.14.11-r0`. The boots above used the signed
-packs in that release, once, on 2026-12-29; CI rebuilds the disks but boots nothing.
+under its name, such as `python/3.14.11-r1`. The boots above used the signed packs in
+`python/3.14.11-r0`, on 2026-12-29. Since then each release boots its `x86_64` pack on
+Intel or AMD before it is published, and its `aarch64` pack nowhere.
 
 ## Official signing key
 
@@ -87,13 +88,11 @@ carry credentials or change another pack. Your program decides whether to use it
 ## Install a pack
 
 ```sh
-gh release download python/3.14.11-r0 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+gh release download python/3.14.11-r1 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
-Take the pack for the guest's architecture, `aarch64` or `x86_64`. For
-`python/3.14.11-r0`, `tinylabscom.public` and `KEY_ID` are the
-[earlier key](#official-signing-key) and its ID, not the current ones.
+Take the pack for the guest's architecture, `aarch64` or `x86_64`.
 
 `KEY_ID` is the SHA-384 of the publisher's public key. Get it from the publisher, not
 from the page you downloaded the pack from: it is what decides whom you trust. The
@@ -142,8 +141,7 @@ The machine takes `python3` from this pack. That line takes no options; for
 while the pack is named `python`. A machine whose base predates script support
 cannot start a `#!` program: build its base again.
 
-The published `python/python-3.14.11-r0` pack predates this and cannot be named on
-a `#!` line. Until a newer one is published, build and sign your own.
+This needs `python/3.14.11-r1` or newer: the `r0` pack cannot be named on a `#!` line.
 
 ## Build and sign
 
