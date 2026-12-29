@@ -54,6 +54,8 @@ jobs:
     environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      packs: ${{ steps.sign.outputs.packs }}
     permissions:
       contents: write
     steps:
@@ -88,7 +90,8 @@ jobs:
           { cargo build --locked --release --bin tinymachine &&
             bash tools/seed/linux-fixtures.sh "$RUNNER_TEMP/guest"; } > "$RUNNER_TEMP/build.log" 2>&1 ||
             { echo "TinyMachines did not build; to see why, build that revision yourself" >&2; exit 1; }
-      - name: Sign, boot and publish
+      - name: Sign and boot
+        id: sign
         env:
           GH_TOKEN: ${{ github.token }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -97,3 +100,35 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/key.der"' EXIT
           python/release.sh "$RUNNER_TEMP/key.der" \
             "$RUNNER_TEMP/tm/target/release/tinymachine" "$RUNNER_TEMP/guest/fixtures"
+
+  # A job of its own: every step of a job that may attest could do so, and the one
+  # above builds and runs TinyMachines.
+  publish:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Take the packs that were signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKS: ${{ needs.sign.outputs.packs }}
+        run: |
+          gh release download "python/$(cat python/VERSION)" -p '*.tinypack' -D packs
+          cd packs
+          [[ $(wc -l <<< "$PACKS") == 2 ]]
+          sha256sum -c <<< "$PACKS"
+      # A public record that this workflow made these files.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: packs/python-*.tinypack
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python/publish.sh packs
