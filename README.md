@@ -78,7 +78,7 @@ carry credentials or change another pack. Your program decides whether to use it
 ## Install a pack
 
 ```sh
-gh release download python/3.14.11-r0 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+gh release download python/3.14.11-r1 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
@@ -88,10 +88,10 @@ Take the pack for the guest's architecture, `aarch64` or `x86_64`.
 from the page you downloaded the pack from: it is what decides whom you trust. The
 command verifies the pack and adds it to your `owner-build.toml`.
 
-Then seal it into a machine with a Linux program you compiled:
+Then seal it into a machine with your program, here a Python script:
 
 ```sh
-tinymachine package seal --program app --base disk-packs --pack python app.tinymachine
+tinymachine package seal --program shout.py --base disk-packs --pack python shout.tinymachine
 ```
 
 `just builder` in TinyMachines sets up the `disk-packs` base, on Apple Silicon. On
@@ -102,26 +102,21 @@ with the publisher's trust; the
 
 ## Run Python in a machine
 
-The pack adds Python but does not start it: the machine's own program does. This one
-runs a line of Python on whatever arrives on stdin:
+Your program is an ordinary Python script. Its first line names the pack's Python.
+Save this as `shout.py`:
 
-```c
-#include <unistd.h>
+```python
+#!/software/python/bin/python3
+import sys
 
-int main(void)
-{
-    char *const argv[] = { "python3.14", "--library-path",
-        "/software/python/lib:/software/python/usr/lib",
-        "/software/python/usr/bin/python3.14", "-I", "-S", "-B", "-c",
-        "import sys; print(sys.stdin.read().upper())", 0 };
-    char *const env[] = { "PYTHONHOME=/software/python/usr", 0 };
-    execve("/software/python/lib/ld-musl-aarch64.so.1", argv, env);
-    return 127;
-}
+print(sys.stdin.read().upper())
 ```
 
-Compile it with `-static`. On an `x86_64` guest the loader is `ld-musl-x86_64.so.1`.
-Keep the pack's name `python`, because these paths contain it.
+Seal it with the pack, as above but with `--program shout.py`. The machine then runs
+the script on whatever arrives on stdin. The same file works for both architectures.
+
+The script can use Python's standard library, but there is no `pip`. Keep the pack's
+name `python`, because the first line contains it.
 
 ## Build and sign
 
