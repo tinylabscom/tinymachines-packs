@@ -25,6 +25,15 @@ Official packs name the publisher `tinylabscom` and are signed with the key in
 Compare the ID with one you got from us some other way: whoever could change this
 repository could change both.
 
+This key replaced an earlier one on 2026-12-29. `python/3.14.11-r0` was published
+before that, so it needs the
+[earlier public key](https://raw.githubusercontent.com/tinylabscom/tinymachines-packs/7edc3afc2e25facc3e4b2f74277351b0d8626b16/tinylabscom.public),
+whose ID is:
+
+```
+db1de3acb92e8a816689ae36485bb2a34c0672a73a30f383bcbe8dc504440af0777bc50949f56905c147c3295537065a
+```
+
 ## How packs work
 
 A pack is software someone else built and signed, ready to go into your machine. You
@@ -82,7 +91,9 @@ gh release download python/3.14.11-r0 -R tinylabscom/tinymachines-packs -p pytho
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
-Take the pack for the guest's architecture, `aarch64` or `x86_64`.
+Take the pack for the guest's architecture, `aarch64` or `x86_64`. For
+`python/3.14.11-r0`, `tinylabscom.public` and `KEY_ID` are the
+[earlier key](#official-signing-key) and its ID, not the current ones.
 
 `KEY_ID` is the SHA-384 of the publisher's public key. Get it from the publisher, not
 from the page you downloaded the pack from: it is what decides whom you trust. The
@@ -193,11 +204,22 @@ patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 
 ## Common commands
 
-With [`just`](https://just.systems), `just` lists the commands in the
-[`Justfile`](Justfile). `just pr` pushes the branch you are on, opens a pull request
-if it has none, and returns to an up-to-date `main`. Options after it, such as
-`--title`, go to `gh pr create`. When `auser` runs it, the pull request merges
-itself once the required check passes; `just main` then fetches the result.
+The [`Justfile`](Justfile) needs [`just`](https://just.systems), and all but `check`
+and `build` need [`gh`](https://cli.github.com) or `git` signed in to GitHub:
+
+| Command | What it does |
+| --- | --- |
+| `just` | Lists the commands |
+| `just check [DIR]` | Builds and checks both disks, keeping them in the new directory `DIR` if given |
+| `just build ARCH DISK` | Builds the disk for `aarch64` or `x86_64` as the new file `DISK` |
+| `just release` | Starts the **Release disks** workflow; signing still waits for approval |
+| `just runs` | Shows recent workflow runs |
+| `just main` | Switches to `main` and pulls |
+| `just pr [OPTIONS]` | Pushes your branch, opens a pull request if it has none, and returns to `main` |
+
+`just pr` needs a branch with everything committed. `OPTIONS`, such as `--title`, go
+to `gh pr create`. When `auser` runs it, the pull request also merges itself once the
+required check passes, if the repository's **Allow auto-merge** setting is on.
 
 ## Update the pins
 
