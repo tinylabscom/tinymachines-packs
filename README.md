@@ -128,6 +128,9 @@ Keep `python-key.der` out of repositories and CI.
 
 ## Licenses
 
+The recipes in this repository are under the [Apache License 2.0](LICENSE). The
+software they package keeps its own licenses.
+
 The disk holds no GPL or LGPL library. `readline`, `libgcc` and `libstdc++` are left
 out, with the one Python module and the one library that need them. `xz-libs` lists
 GPL terms for XZ Utils as a whole; the disk has only its `liblzma`, which is 0BSD.
