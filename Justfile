@@ -42,6 +42,7 @@ pr *ARGS:
     fi
     # The owner's pull requests merge themselves once the required check passes.
     if [[ $(gh api user --jq .login) == auser ]]; then
-      gh pr merge "$branch" --auto --merge
+      gh pr merge "$branch" --auto --merge ||
+        echo "Not set to merge itself: is Allow auto-merge on in the repository's settings?" >&2
     fi
     just main
