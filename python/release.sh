@@ -86,5 +86,8 @@ gh release upload "$tag" "$work"/python-*.tinypack --clobber
 for asset in python-aarch64.ext4 python-x86_64.ext4 SHA256SUMS; do
   gh release delete-asset "$tag" "$asset" --yes
 done
-gh release edit "$tag" --draft=false --notes "Signed Python packs. aarch64 was not boot-tested."
+# Nothing someone else put in the draft goes out, and the tag names this revision.
+assets=$(gh release view "$tag" --json assets --jq '[.assets[].name] | sort | join(" ")')
+[[ $assets == "python-aarch64.tinypack python-x86_64.tinypack" ]] || die "unexpected files in $tag: $assets"
+gh release edit "$tag" --target "$(git rev-parse HEAD)" --draft=false --notes "Signed Python packs. aarch64 was not boot-tested."
 echo "Published $tag"

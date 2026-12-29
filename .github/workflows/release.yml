@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   python:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -56,20 +57,28 @@ jobs:
           sudo apt-get install -y -qq bc bison flex gcc-12 gpgv libelf-dev zlib1g-dev > /dev/null
           sudo chmod 666 /dev/kvm
           sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Build TinyMachines and its guest
+      # Approving a run approves this exact TinyMachines commit, which signs.
+      - name: Fetch TinyMachines
         env:
           TOKEN: ${{ secrets.TINYMACHINES_TOKEN }}
-        # This repository is public and TinyMachines is not: nothing of its
-        # build is logged or uploaded. To see a failure, build it yourself.
         run: |
+          rev=$(cat python/tinymachines.rev)
+          [[ $rev =~ ^[0-9a-f]{40}$ ]]
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           echo "::add-mask::${auth##* }"
-          git -c http.extraheader="$auth" clone -q --depth 1 \
-            https://github.com/auser/tinymachines "$RUNNER_TEMP/tm"
+          git init -q "$RUNNER_TEMP/tm"
+          cd "$RUNNER_TEMP/tm"
+          git -c http.extraheader="$auth" fetch -q --depth 1 https://github.com/auser/tinymachines "$rev"
+          git checkout -q FETCH_HEAD
+          [[ $(git rev-parse HEAD) == "$rev" ]]
+      # No secret is in this step's environment. This repository is public and
+      # TinyMachines is not: nothing of its build is logged or uploaded.
+      - name: Build TinyMachines and its guest
+        run: |
           cd "$RUNNER_TEMP/tm"
           { cargo build --locked --release --bin tinymachine &&
             bash tools/seed/linux-fixtures.sh "$RUNNER_TEMP/guest"; } > "$RUNNER_TEMP/build.log" 2>&1 ||
-            { echo "TinyMachines did not build" >&2; exit 1; }
+            { echo "TinyMachines did not build; to see why, build that revision yourself" >&2; exit 1; }
       - name: Sign, boot and publish
         env:
           GH_TOKEN: ${{ github.token }}
