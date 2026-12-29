@@ -1,15 +1,77 @@
 # TinyMachines packs
 
-Recipes for software that a TinyMachines machine can include as a signed
-`.tinypack`. The pack format, its verifier and the launch checks are in
-[tinymachines](https://github.com/auser/tinymachines); nothing there depends on
-this repository.
+Software that a [TinyMachines](https://github.com/auser/tinymachines) machine can
+include without building it: each pack is one signed `.tinypack` file. This
+repository holds the recipes that make the packs. The pack format and every check
+on it are in TinyMachines, which does not depend on this repository.
 
-| Pack | Software | Guests |
-| --- | --- | --- |
-| [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` |
+| Pack | Software | Guests | Booted on |
+| --- | --- | --- | --- |
+| [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
 
-These are recipes, not published packs.
+**No pack is published yet.** There is no official signing key in use, so for now
+you build and sign your own. The boots above were done once by hand with throwaway
+keys on 2026-12-29; CI rebuilds the disks but boots nothing.
+
+## How a pack works
+
+- **Contents.** A pack holds a read-only disk, which the guest mounts at
+  `/software/NAME`, or a small archive of files. Beside it is a manifest with the
+  pack's name, publisher, guest architecture, memory needs and the contents' digest.
+- **Signed.** The publisher signs the manifest. A pack never carries its own trust:
+  you give TinyMachines the publisher's key and its ID.
+- **Composable.** A machine takes up to four packs, in the order you name them. The
+  build refuses packs that conflict. Each publisher's signature stays in the machine.
+- **Checked again at launch.** The kernel and base that boot are signed too. A
+  launch checks the machine, its base and every pack against your trust, and
+  refuses a changed byte. The guest checks each disk block as it reads it.
+- **Software only.** A pack cannot choose the program that runs, open the network
+  or carry credentials.
+
+## Install a pack
+
+```sh
+tinymachine package install python.tinypack --key python-pack.public --key-id KEY_ID
+```
+
+`KEY_ID` is the SHA-384 of the publisher's public key. Get it from the publisher, not
+from the page you downloaded the pack from: it is what decides whom you trust. The
+command verifies the pack and adds it to your `owner-build.toml`.
+
+Then seal it into a machine with a Linux program you compiled:
+
+```sh
+tinymachine package seal --program app --base disk-packs --pack python app.tinymachine
+```
+
+`just builder` in TinyMachines sets up the `disk-packs` base, on Apple Silicon. On
+Linux, make one with `tinymachine base seal-fixture --software-mount` and name it in
+`owner-build.toml`. To run the machine from a config file, add a `[[packs]]` entry
+with the publisher's trust; the
+[TinyMachines README](https://github.com/auser/tinymachines#readme) shows both.
+
+## Run Python in a machine
+
+The pack adds Python but does not start it: the machine's own program does. This one
+runs a line of Python on whatever arrives on stdin:
+
+```c
+#include <unistd.h>
+
+int main(void)
+{
+    char *const argv[] = { "python3.14", "--library-path",
+        "/software/python/lib:/software/python/usr/lib",
+        "/software/python/usr/bin/python3.14", "-I", "-S", "-B", "-c",
+        "import sys; print(sys.stdin.read().upper())", 0 };
+    char *const env[] = { "PYTHONHOME=/software/python/usr", 0 };
+    execve("/software/python/lib/ld-musl-aarch64.so.1", argv, env);
+    return 127;
+}
+```
+
+Compile it with `-static`. On an `x86_64` guest the loader is `ld-musl-x86_64.so.1`.
+Keep the pack's name `python`, because these paths contain it.
 
 ## Build and sign
 
@@ -24,7 +86,7 @@ against [`python/disks.txt`](python/disks.txt), and runs the x86_64 interpreter.
 Everything that goes in, `mke2fs` included, is pinned in
 [`python/packages.txt`](python/packages.txt), so every build gives the same bytes.
 
-Sign a disk with a key you use for nothing else:
+Sign a disk with a key you use for nothing else. OpenSSL must be 3.5 or newer:
 
 ```sh
 openssl genpkey -algorithm ML-DSA-87 -outform DER -out python-key.der
@@ -33,20 +95,15 @@ tinymachine package seal-pack --name python --publisher YOUR-NAME --arch x86_64 
   --key python-key.der python.tinypack
 ```
 
-It prints the pin for `[pack_sources.python]` in `owner-build.toml`. Signing
-grants no trust: whoever builds a machine enrolls the key and pins the file.
-
-## Run Python in a machine
-
-Keep the name `python`: the guest mounts the disk at `/software/NAME`. The
-machine's own program starts the interpreter; the pack does not change it. On an
-`aarch64` guest the loader is `ld-musl-aarch64.so.1`.
+It prints the publisher key ID to give to whoever installs the pack. They also need
+the public key, which is the last 2,592 bytes of its DER form:
 
 ```sh
-PYTHONHOME=/software/python/usr /software/python/lib/ld-musl-x86_64.so.1 \
-  --library-path /software/python/lib:/software/python/usr/lib \
-  /software/python/usr/bin/python3.14 -I -S -B -c 'print("hello")'
+openssl pkey -in python-key.der -inform DER -pubout -outform DER | tail -c 2592 > python-pack.public
+shasum -a 384 python-pack.public   # the same key ID
 ```
+
+Keep `python-key.der` out of repositories and CI.
 
 ## Licenses
 
@@ -62,6 +119,7 @@ the pinned `e2fsprogs` that builds the disk, which is not on it.
 
 ## Update the pins
 
-Edit `packages.txt`, update `licenses` to match, build, and put the new digests in `disks.txt`. Alpine deletes
-superseded packages, so also add each new one to this repository's `sources`
-release, named by its SHA-256. `build.sh` falls back to that copy.
+Edit `packages.txt`, update `licenses` to match, build, and put the new digests in
+`disks.txt`. Alpine deletes superseded packages, so also add each new one to this
+repository's `sources` release, named by its SHA-256. `build.sh` falls back to that
+copy.
