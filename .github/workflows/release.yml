@@ -79,7 +79,7 @@ jobs:
           echo "::add-mask::${auth##* }"
           git init -q "$RUNNER_TEMP/tm"
           cd "$RUNNER_TEMP/tm"
-          git -c http.extraheader="$auth" fetch -q --depth 1 https://github.com/auser/tinymachines "$rev"
+          git -c http.extraheader="$auth" fetch -q --depth 1 https://github.com/tinylabscom/tinymachines "$rev"
           git checkout -q FETCH_HEAD
           [[ $(git rev-parse HEAD) == "$rev" ]]
       # No secret is in this step's environment. This repository is public and
