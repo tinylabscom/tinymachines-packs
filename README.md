@@ -191,6 +191,13 @@ source is in the same release: `e2fsprogs-1.47.4.tar.gz` and
 first two come with the Alpine recipe and
 patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 
+## Common commands
+
+With [`just`](https://just.systems), `just` lists the commands in the
+[`Justfile`](Justfile). `just pr` pushes the branch you are on, opens a pull request
+if it has none, and returns to an up-to-date `main`. Options after it, such as
+`--title`, go to `gh pr create`.
+
 ## Update the pins
 
 Edit `packages.txt`, update `licenses` to match, build, and put the new digests in
