@@ -5,6 +5,10 @@ name: Release disks
 # TinyMachines token are secrets of the `release` environment, so only an
 # approved run sees them.
 on:
+  # A new version, or a new TinyMachines revision to sign it with.
+  push:
+    branches: [main]
+    paths: [python/VERSION, python/tinymachines.rev]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +19,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      publish: ${{ steps.draft.outputs.publish }}
     permissions:
       contents: write
     steps:
@@ -22,6 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build, check and draft
+        id: draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -33,15 +40,17 @@ jobs:
           # A draft needs no tag yet, so a second run would silently draft another.
           tag=python/$version
           if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null); then
-            [[ $draft == true ]] && exit 0
-            echo "$tag is already published" >&2; exit 1
+            # A published version is left alone: nothing to sign.
+            echo "publish=$draft" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           gh release create "$tag" ./* --draft --target "$GITHUB_SHA" \
             --title "Python $version" --notes "Unsigned disks, waiting to be signed."
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
   sign:
     needs: python
-    if: github.ref == 'refs/heads/main'
+    if: needs.python.outputs.publish == 'true'
     environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 60
