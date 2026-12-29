@@ -67,26 +67,29 @@ with the publisher's trust; the
 
 ## Run Python in a machine
 
-The pack adds Python but does not start it: the machine's own program does. This one
-runs a line of Python on whatever arrives on stdin:
+The pack adds Python but does not start it: your program does, and it can be a
+Python script. Its first line names the pack's interpreter:
 
-```c
-#include <unistd.h>
+```python
+#!/software/python/usr/bin/python3.14 -IB
+import sys
 
-int main(void)
-{
-    char *const argv[] = { "python3.14", "--library-path",
-        "/software/python/lib:/software/python/usr/lib",
-        "/software/python/usr/bin/python3.14", "-I", "-S", "-B", "-c",
-        "import sys; print(sys.stdin.read().upper())", 0 };
-    char *const env[] = { "PYTHONHOME=/software/python/usr", 0 };
-    execve("/software/python/lib/ld-musl-aarch64.so.1", argv, env);
-    return 127;
-}
+print(sys.stdin.read().upper(), end="")
 ```
 
-Compile it with `-static`. On an `x86_64` guest the loader is `ld-musl-x86_64.so.1`.
-Keep the pack's name `python`, because these paths contain it.
+Seal it as any other program:
+
+```sh
+tinymachine package seal --program app.py --base disk-packs --pack python app.tinymachine
+```
+
+Linux takes one option on that first line, so combine them, as `-IB` does. Keep
+the pack's name `python`, because the interpreter's path contains it. A machine
+whose base predates script support cannot start a `#!` program: build its base
+again.
+
+The published `python/python-3.14.11-r0` pack predates this and cannot be named on
+a `#!` line. Until a newer one is published, build and sign your own.
 
 ## Build and sign
 
@@ -98,8 +101,9 @@ python/check.sh disks
 
 This builds the disk for each guest in the new directory `disks`, checks both
 against [`python/disks.txt`](python/disks.txt), and runs the x86_64 interpreter.
-Everything that goes in, `mke2fs` included, is pinned in
-[`python/packages.txt`](python/packages.txt), so every build gives the same bytes.
+Everything that goes in is pinned in
+[`python/packages.txt`](python/packages.txt), and the two build tools' downloads
+there and in [`python/build.sh`](python/build.sh), so every build gives the same bytes.
 
 Sign a disk with a key you use for nothing else. OpenSSL must be 3.5 or newer:
 
@@ -143,9 +147,11 @@ The other packages are permissive, and SQLite is public domain.
 The license texts are in [`python/licenses`](python/licenses), from each project's
 own release, and in `/licenses` on the disk. Python's is
 `/usr/lib/python3.14/LICENSE.txt`. The `sources` release does hold GPL packages:
-the pinned `e2fsprogs` that builds the disk, which is not on it. Their
+the pinned `e2fsprogs` that builds the disk and `patchelf` that prepares Python,
+neither of which is on it. Their
 source is in the same release: `e2fsprogs-1.47.4.tar.gz` and
-`util-linux-2.42.4.tar.xz` (for `libblkid`), each with the Alpine recipe and
+`util-linux-2.42.4.tar.xz` (for `libblkid`), and `patchelf-0.18.0.tar.gz`. The
+first two come with the Alpine recipe and
 patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 
 ## Update the pins
