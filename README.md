@@ -116,6 +116,16 @@ shasum -a 384 python-pack.public   # the same key ID
 
 Keep `python-key.der` out of repositories and CI.
 
+## Release
+
+1. Run the **Release disks** workflow. It builds and checks both disks and puts them
+   in a draft release, unsigned.
+2. Sign each disk as above, with `--publisher tinylabscom`, on the machine that holds
+   the official key. That key never goes to CI, so this step stays manual.
+3. Upload both `.tinypack` files to the draft. Install and boot them.
+4. Delete the `.ext4` files and `SHA256SUMS` from the draft, then publish it. Users
+   need only the packs: each one contains its disk.
+
 ## Licenses
 
 The disk holds no GPL or LGPL library. `readline`, `libgcc` and `libstdc++` are left

@@ -1,0 +1,35 @@
+name: Release disks
+
+# Builds and checks the Python disks, then drafts a release for the owner to sign.
+# The signing key never comes here: a stolen CI account must not be able to sign.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, check and draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python/check.sh disks
+          version=$(sed -n 's/^x86_64 python3-\(.*\)\.apk .*/\1/p' python/packages.txt)
+          cd disks
+          for arch in aarch64 x86_64; do mv "$arch.ext4" "python-$arch.ext4"; done
+          sha256sum *.ext4 > SHA256SUMS
+          # A draft needs no tag yet, so a second run would silently draft another.
+          if gh release view "python-$version" > /dev/null 2>&1; then
+            echo "python-$version already exists" >&2; exit 1
+          fi
+          gh release create "python-$version" ./* --draft --target "$GITHUB_SHA" \
+            --title "Python $version" --notes "Unsigned disks, waiting to be signed."
