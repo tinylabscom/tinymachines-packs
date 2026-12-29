@@ -9,9 +9,20 @@ on it are in TinyMachines, which does not depend on this repository.
 | --- | --- | --- | --- |
 | [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
 
-**No pack is published yet.** There is no official signing key in use, so for now
-you build and sign your own. The boots above were done once by hand with throwaway
+**No pack is published yet**, so for now you build and sign your own. The boots above were done once by hand with throwaway
 keys on 2026-12-29; CI rebuilds the disks but boots nothing.
+
+## Official signing key
+
+Official packs will name the publisher `tinylabscom` and be signed with the key in
+[`tinylabscom.public`](tinylabscom.public). Its ID is:
+
+```
+db1de3acb92e8a816689ae36485bb2a34c0672a73a30f383bcbe8dc504440af0777bc50949f56905c147c3295537065a
+```
+
+Compare the ID with one you got from us some other way: whoever could change this
+repository could change both.
 
 ## How a pack works
 
