@@ -26,6 +26,12 @@ unpack() {
 unpack "$arch" "$arch" "$work/root"
 unpack tools x86_64 "$work/tools"
 chmod 0755 "$work/root"
+# These need GPL libraries that packages.txt leaves out, and a program run in a
+# machine uses neither: line editing at a prompt, and mpdecimal's C++ interface.
+rm "$work/root"/usr/lib/python3.14/lib-dynload/readline.*.so "$work/root"/usr/lib/libmpdec++.so.*
+# Alpine's packages leave these texts out. Python's own is beside its library.
+install -d -m 0755 "$work/root/licenses"
+install -m 0644 "$here"/licenses/* "$work/root/licenses"
 
 tool() { "$work/tools/lib/ld-musl-x86_64.so.1" --library-path "$work/tools/lib:$work/tools/usr/lib" "$work/tools$1" "${@:2}"; }
 # One fixed time and identity for everything in the image.

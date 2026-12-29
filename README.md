@@ -7,10 +7,9 @@ this repository.
 
 | Pack | Software | Guests |
 | --- | --- | --- |
-| [`python`](python) | Alpine's CPython 3.14.11, no `pip` | `aarch64`, `x86_64` |
+| [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` |
 
-These are recipes, not published packs. No signed pack may be given to anyone
-else until its packages' license terms have been reviewed: some are GPL.
+These are recipes, not published packs.
 
 ## Build and sign
 
@@ -49,8 +48,20 @@ PYTHONHOME=/software/python/usr /software/python/lib/ld-musl-x86_64.so.1 \
   /software/python/usr/bin/python3.14 -I -S -B -c 'print("hello")'
 ```
 
+## Licenses
+
+The disk holds no GPL or LGPL library. `readline`, `libgcc` and `libstdc++` are left
+out, with the one Python module and the one library that need them. `xz-libs` lists
+GPL terms for XZ Utils as a whole; the disk has only its `liblzma`, which is 0BSD.
+The other packages are permissive, and SQLite is public domain.
+
+The license texts are in [`python/licenses`](python/licenses), from each project's
+own release, and in `/licenses` on the disk. Python's is
+`/usr/lib/python3.14/LICENSE.txt`. The `sources` release does hold GPL packages:
+the pinned `e2fsprogs` that builds the disk, which is not on it.
+
 ## Update the pins
 
-Edit `packages.txt`, build, and put the new digests in `disks.txt`. Alpine deletes
+Edit `packages.txt`, update `licenses` to match, build, and put the new digests in `disks.txt`. Alpine deletes
 superseded packages, so also add each new one to this repository's `sources`
 release, named by its SHA-256. `build.sh` falls back to that copy.
