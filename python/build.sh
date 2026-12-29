@@ -17,7 +17,7 @@ unpack() {
   while read -r name pin; do
     curl -fsSL --retry 3 -o "$work/apk" "$alpine/$2/$name" ||
       # Alpine deletes superseded packages, so our release keeps a copy of each.
-      gh release download sources -R auser/tinymachines-packs -p "$pin" -O "$work/apk" --clobber
+      (cd "$here" && gh release download sources -p "$pin" -O "$work/apk" --clobber)
     echo "$pin  $work/apk" | sha256sum -c --status || { echo "$name does not match its pin" >&2; exit 1; }
     # -p: the caller's umask must not decide what the guest may read.
     tar -xzpf "$work/apk" -C "$3" --exclude '.*' --warning=no-unknown-keyword
