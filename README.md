@@ -193,7 +193,8 @@ that signs and boots. Change it in a pull request to use a newer one.
 
 The official key is a secret of the `release` environment, so whoever can approve
 a run can sign. The same environment holds `TINYMACHINES_TOKEN`, a read-only
-token for the TinyMachines repository. [`python/new-key.sh`](python/new-key.sh)
+token for the TinyMachines repository; after replacing it, run
+`gh workflow run token.yml --ref main` to check it. [`python/new-key.sh`](python/new-key.sh)
 replaces the key.
 
 ## Licenses
