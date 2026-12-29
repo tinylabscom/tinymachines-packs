@@ -157,13 +157,18 @@ Keep `python.key` out of repositories and CI.
 
 ## Release
 
-1. Run the **Release disks** workflow. It builds and checks both disks and puts them
-   in a draft release named `python/VERSION`, unsigned.
-2. Sign each disk as above, with `--publisher tinylabscom`, on the machine that holds
-   the official key. That key never goes to CI, so this step stays manual.
-3. Upload both `.tinypack` files to the draft. Install and boot them.
-4. Delete the `.ext4` files and `SHA256SUMS` from the draft, then publish it. Users
-   need only the packs: each one contains its disk.
+On the Apple Silicon Mac that holds the official key, from a clean, up-to-date
+`main`, after `just builder` in TinyMachines:
+
+```sh
+TINYMACHINE=/path/to/tinymachine python/release.sh /path/to/python-pack-key.der
+```
+
+It runs the **Release disks** workflow if `python/VERSION` has no release yet,
+checks the drafted disks against [`python/disks.txt`](python/disks.txt), signs
+them, boots the `aarch64` pack with a Python script, uploads both packs and asks
+before publishing. A published release cannot be changed. The key never goes to
+CI. The `x86_64` pack is not boot-tested.
 
 ## Licenses
 
