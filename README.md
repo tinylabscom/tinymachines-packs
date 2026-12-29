@@ -19,7 +19,7 @@ Official packs name the publisher `tinylabscom` and are signed with the key in
 [`tinylabscom.public`](tinylabscom.public). Its ID is:
 
 ```
-db1de3acb92e8a816689ae36485bb2a34c0672a73a30f383bcbe8dc504440af0777bc50949f56905c147c3295537065a
+0daed2c999c1bd612b2a8560cbd80ad298ee08e548224a289034193fea2d0e257154375e915f5d53c87486e09f9a504a
 ```
 
 Compare the ID with one you got from us some other way: whoever could change this
