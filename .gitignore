@@ -1,2 +1,4 @@
 # What a build and signing leave behind.
 /disks/
+.serena/
+graft/
