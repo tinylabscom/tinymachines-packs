@@ -146,7 +146,7 @@ This needs `python/3.14.11-r1` or newer: the `r0` pack cannot be named on a `#!`
 ## Build and sign
 
 On x86_64 or ARM Linux, with `bash`, `curl`, `tar` and `debugfs`, or on a Mac with
-[Lima](https://lima-vm.io) (`brew install lima`):
+[Lima](https://lima-vm.io) 2.3.2 or newer (`brew install lima`):
 
 ```sh
 python/linux.sh check disks
