@@ -105,24 +105,20 @@ Everything that goes in is pinned in
 [`python/packages.txt`](python/packages.txt), and the two build tools' downloads
 there and in [`python/build.sh`](python/build.sh), so every build gives the same bytes.
 
-Sign a disk with a key you use for nothing else. OpenSSL must be 3.5 or newer:
+Sign a disk with a key you use for nothing else:
 
 ```sh
-openssl genpkey -algorithm ML-DSA-87 -outform DER -out python-key.der
+tinymachine key generate python
 tinymachine package seal-pack --name python --publisher YOUR-NAME --arch x86_64 \
   --disk disks/x86_64.ext4 --default-memory-mib 512 --minimum-memory-mib 512 \
-  --key python-key.der python.tinypack
+  --key python.key python.tinypack
 ```
 
-It prints the publisher key ID to give to whoever installs the pack. They also need
-the public key, which is the last 2,592 bytes of its DER form:
+It writes `python.key`, which stays secret, and `python.public`, and prints the
+key ID. Whoever installs the pack needs the public file and that ID. On a Mac with
+a Secure Enclave, `python.key` works on that Mac only.
 
-```sh
-openssl pkey -in python-key.der -inform DER -pubout -outform DER | tail -c 2592 > python-pack.public
-shasum -a 384 python-pack.public   # the same key ID
-```
-
-Keep `python-key.der` out of repositories and CI.
+Keep `python.key` out of repositories and CI.
 
 ## Release
 
