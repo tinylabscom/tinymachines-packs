@@ -2,13 +2,13 @@
 default:
     @just --list
 
-# Build and check both Python disks, keeping them in DIR if given (x86_64 Linux)
+# Build and check both Python disks, keeping them in DIR if given (Linux, or a Mac with Lima)
 check *DIR:
-    python/check.sh {{ DIR }}
+    python/linux.sh check {{ DIR }}
 
-# Build one Python disk: aarch64 or x86_64 (x86_64 Linux)
+# Build one Python disk: aarch64 or x86_64 (Linux, or a Mac with Lima)
 build ARCH DISK:
-    python/build.sh {{ ARCH }} {{ DISK }}
+    python/linux.sh build {{ ARCH }} {{ DISK }}
 
 # Start the Release disks workflow on main; signing still waits for approval
 release:
