@@ -31,56 +31,7 @@ for arch in aarch64 x86_64; do
   grep -q "publisher key id: $key_id" <<< "$said" || die "the key is not the one in tinylabscom.public"
 done
 
-echo "Booting the x86_64 pack"
-umask 077
-export TINYMACHINES_HOME=$work/home
-"$cli" init > /dev/null
-# A throwaway base: its keys and trust last only for this run.
-for name in boot app; do
-  "$cli" key generate "$name" > /dev/null
-  publisher=fixture
-  [[ $name == app ]] || publisher=boot-fixture
-  printf 'version = 1\nsuite = "tm-dev-mldsa87-sha384-v1"\ngeneration = 1\nvalid_from = 0\nvalid_until = %s\npublisher = "%s"\npublic_key = "%s"\nrevoked_keys = []\nrevoked_manifests = []\n' \
-    $(($(date +%s) + 3600)) "$publisher" "$(od -An -v -tx1 "$name.public" | tr -d ' \n')" > "$name-trust.toml"
-done
-pin=$("$cli" base seal-fixture --arch x86_64 --software-mount --kernel "$guest/mailbox/kernel" \
-  --initramfs "$guest/mailbox/initramfs.cpio" --provenance "$guest/mailbox/boot.provenance" \
-  --key boot.key base.boot | sed 's/.*sha384://')
-trust='snapshot = "boot-trust.toml"
-publisher = "boot-fixture"
-minimum_generation = 1'
-printf '%s\n' 'boot_signing_key = "boot.key"' 'workload_base = "base.boot"' "workload_base_pin = \"$pin\"" \
-  'app_signing_key = "app.key"' '[workload_base_trust]' "$trust" '[prepared_base_trust]' "$trust" > owner-build.toml
-"$cli" package install python-x86_64.tinypack --key "$public" --key-id "$key_id" --config owner-build.toml
-printf '#!/usr/bin/env python3\nimport sys\nprint(sys.stdin.read().upper(), end="")\n' > app.py
-sealed=$("$cli" package seal --program app.py --pack python --config owner-build.toml app.tinymachine)
-pack_trust=$(ls packs/*trust.toml)
-cat > run.toml << TOML
-expected_application = "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$sealed")"
-app_trust = "app-trust.toml"
-app_publisher = "fixture"
-app_minimum_generation = 1
-boot_trust = "boot-trust.toml"
-boot_publisher = "boot-fixture"
-boot_minimum_generation = 1
-max_vcpus = 1
-max_memory_mib = 512
-evidence = "$work/home/state/evidence"
-evidence_key = "$work/home/state/keys/evidence.pkcs8"
-
-[firecracker]
-program = "$guest/firecracker"
-sha384 = "$(shasum -a 384 "$guest/firecracker" | cut -d' ' -f1)"
-
-[[packs]]
-trust = "$pack_trust"
-publisher = "tinylabscom"
-minimum_generation = 1
-TOML
-echo booted > input
-result=$("$cli" machine run app.tinymachine --config run.toml --input input --json) || true
-grep -q '"stdout":"BOOTED\\n"' <<< "$result" || die "the pack did not run a script: $result"
-echo "It ran a Python script."
+"$here/boot-test.sh" python-x86_64.tinypack "$cli" "$guest"
 
 # publish.sh takes only packs with these digests.
 { echo 'packs<<END'; shasum -a 256 python-*.tinypack; echo END; } >> "${GITHUB_OUTPUT:-/dev/stdout}"

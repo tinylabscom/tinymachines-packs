@@ -180,7 +180,10 @@ Keep `python.key` out of repositories and CI.
 The **Release disks** workflow starts when `python/VERSION` or
 `python/tinymachines.rev` changes on `main`, or when you run it. Approve it. It builds and checks
 the disks, drafts a release named `python/VERSION`, then signs both packs and boots
-the `x86_64` one with a Python script. The `aarch64` pack is not boot-tested. Last, it
+the `x86_64` one with a Python script. GitHub's `aarch64` runners have no KVM, so the
+`aarch64` pack is not boot-tested there; [`python/boot-test.sh`](python/boot-test.sh)
+runs the same check on an `aarch64` Linux machine with KVM, and the published
+`python/3.14.11-r1` passed it on a Raspberry Pi 5. Last, the workflow
 attests that this workflow made both packs and publishes them, with notes that give the
 key ID, the digests, the recipe's revision and the Alpine packages. A published release
 cannot be changed.
