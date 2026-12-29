@@ -162,6 +162,9 @@ the disks, drafts a release named `python/VERSION`, then signs both packs, boots
 the `x86_64` one with a Python script and publishes. The `aarch64` pack is not
 boot-tested. A published release cannot be changed.
 
+[`python/tinymachines.rev`](python/tinymachines.rev) is the TinyMachines revision
+that signs and boots. Change it in a pull request to use a newer one.
+
 The official key is a secret of the `release` environment, so whoever can approve
 a run can sign. The same environment holds `TINYMACHINES_TOKEN`, a read-only
 token for the TinyMachines repository. [`python/new-key.sh`](python/new-key.sh)
