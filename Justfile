@@ -23,7 +23,7 @@ main:
     git switch main
     git pull --ff-only origin main
 
-# Push this branch, open its pull request if it has none, and return to main
+# Push this branch, open its pull request (auser's merge once checked), and return to main
 [positional-arguments]
 pr *ARGS:
     #!/usr/bin/env bash
@@ -39,5 +39,9 @@ pr *ARGS:
       echo "Updated $url"
     else
       gh pr create --base main --head "$branch" --fill "$@"
+    fi
+    # The owner's pull requests merge themselves once the required check passes.
+    if [[ $(gh api user --jq .login) == auser ]]; then
+      gh pr merge "$branch" --auto --merge
     fi
     just main

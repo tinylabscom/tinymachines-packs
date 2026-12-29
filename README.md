@@ -196,7 +196,8 @@ patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 With [`just`](https://just.systems), `just` lists the commands in the
 [`Justfile`](Justfile). `just pr` pushes the branch you are on, opens a pull request
 if it has none, and returns to an up-to-date `main`. Options after it, such as
-`--title`, go to `gh pr create`.
+`--title`, go to `gh pr create`. When `auser` runs it, the pull request merges
+itself once the required check passes; `just main` then fetches the result.
 
 ## Update the pins
 
