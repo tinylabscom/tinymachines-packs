@@ -9,12 +9,13 @@ on it are in TinyMachines, which does not depend on this repository.
 | --- | --- | --- | --- |
 | [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
 
-**No pack is published yet**, so for now you build and sign your own. The boots above were done once by hand with throwaway
-keys on 2026-12-29; CI rebuilds the disks but boots nothing.
+Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
+under its name, such as `python/python-3.14.11-r0`. The boots above used the signed
+packs in that release, once, on 2026-12-29; CI rebuilds the disks but boots nothing.
 
 ## Official signing key
 
-Official packs will name the publisher `tinylabscom` and be signed with the key in
+Official packs name the publisher `tinylabscom` and are signed with the key in
 [`tinylabscom.public`](tinylabscom.public). Its ID is:
 
 ```
@@ -42,8 +43,11 @@ repository could change both.
 ## Install a pack
 
 ```sh
-tinymachine package install python.tinypack --key python-pack.public --key-id KEY_ID
+gh release download python/python-3.14.11-r0 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
+
+Take the pack for the guest's architecture, `aarch64` or `x86_64`.
 
 `KEY_ID` is the SHA-384 of the publisher's public key. Get it from the publisher, not
 from the page you downloaded the pack from: it is what decides whom you trust. The
@@ -119,7 +123,7 @@ Keep `python-key.der` out of repositories and CI.
 ## Release
 
 1. Run the **Release disks** workflow. It builds and checks both disks and puts them
-   in a draft release, unsigned.
+   in a draft release named `python/python-VERSION`, unsigned.
 2. Sign each disk as above, with `--publisher tinylabscom`, on the machine that holds
    the official key. That key never goes to CI, so this step stays manual.
 3. Upload both `.tinypack` files to the draft. Install and boot them.
