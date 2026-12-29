@@ -64,6 +64,8 @@ tool /sbin/mke2fs -q -F -t ext4 -b 4096 -m 0 -U $id -E "hash_seed=$id,root_owner
   for field in uid gid; do echo "sif \"${path#.}\" $field 0"; done
   for field in atime ctime crtime mtime; do echo "sif \"${path#.}\" $field @$SOURCE_DATE_EPOCH"; done
 done > "$work/fix"
+# mke2fs records whether this machine's `char` is signed, which only x86_64's is.
+echo "ssv flags 1" >> "$work/fix"
 tool /usr/sbin/debugfs -w -f "$work/fix" "$work/disk" > "$work/log" 2>&1
 tool /sbin/e2fsck -fn "$work/disk" > "$work/log" 2>&1 || { cat "$work/log" >&2; exit 1; }
 cp "$work/disk" "$disk"
