@@ -21,15 +21,14 @@ work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
 instances=$(limactl list --format '{{.Name}} {{.Status}}')
 if ! grep -q "^$vm Running$" <<< "$instances"; then
-  trap 'limactl stop "$vm" >&2 || true; rm -rf "${work:?}"' EXIT
+  trap 'limactl stop "$vm" > /dev/null 2>&1 || true; rm -rf "${work:?}"' EXIT
   if grep -q "^$vm " <<< "$instances"; then
     limactl start --tty=false "$vm" >&2
   else
+    limactl validate "$here/lima.yaml" >&2 || {
+      echo "This needs a newer Lima. Run 'brew upgrade lima' and try again" >&2; exit 1; }
     echo "Creating the Lima VM $vm, once" >&2
-    # Plain: none of the Mac's directories or ports are shared with it.
-    limactl start --tty=false --plain --name "$vm" --cpus 2 --memory 1 --disk 4 \
-      --set '.provision += [{"mode": "system", "script":
-        "#!/bin/sh\nset -eu\napk add bash coreutils curl e2fsprogs-extra tar\n"}]' template:alpine-3.25 >&2
+    limactl start --tty=false --name "$vm" "$here/lima.yaml" >&2
   fi
 fi
 
