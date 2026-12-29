@@ -29,6 +29,17 @@ chmod 0755 "$work/root"
 # These need GPL libraries that packages.txt leaves out, and a program run in a
 # machine uses neither: line editing at a prompt, and mpdecimal's C++ interface.
 rm "$work/root"/usr/lib/python3.14/lib-dynload/readline.*.so "$work/root"/usr/lib/libmpdec++.so.*
+# Let a script start with `#!/software/python/bin/python3`. The kernel looks for the
+# loader where the interpreter says, and the loader for its libraries in ../etc. The
+# new path is no longer than the old one, so it is written over it.
+mkdir "$work/root/bin"
+ln -s "../lib/ld-musl-$arch.so.1" "$work/root/bin/ld"
+ln -s ../usr/bin/python3.14 "$work/root/bin/python3"
+echo /software/python/lib:/software/python/usr/lib > "$work/root/etc/ld-musl-$arch.path"
+chmod 0644 "$work/root/etc/ld-musl-$arch.path"
+python=$work/root/usr/bin/python3.14 old=/lib/ld-musl-$arch.so.1 new=/software/python/bin/ld
+LC_ALL=C sed -i "s|$old\x00|$new$(printf '\\x00%.0s' $(seq $((${#old} - ${#new} + 1))))|" "$python"
+grep -qaF "$new" "$python"
 # Alpine's packages leave these texts out. Python's own is beside its library.
 install -d -m 0755 "$work/root/licenses"
 install -m 0644 "$here"/licenses/* "$work/root/licenses"

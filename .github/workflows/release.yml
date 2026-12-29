@@ -23,7 +23,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python/check.sh disks
-          version=$(sed -n 's/^x86_64 python3-\(.*\)\.apk .*/\1/p' python/packages.txt)
+          version=$(cat python/VERSION)
           cd disks
           for arch in aarch64 x86_64; do mv "$arch.ext4" "python-$arch.ext4"; done
           sha256sum *.ext4 > SHA256SUMS
