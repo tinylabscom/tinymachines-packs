@@ -147,14 +147,17 @@ a `#!` line. Until a newer one is published, build and sign your own.
 
 ## Build and sign
 
-On x86_64 Linux, with `bash`, `curl`, `tar` and `debugfs`:
+On x86_64 or ARM Linux, with `bash`, `curl`, `tar` and `debugfs`, or on a Mac with
+[Lima](https://lima-vm.io) (`brew install lima`):
 
 ```sh
-python/check.sh disks
+python/linux.sh check disks
 ```
 
 This builds the disk for each guest in the new directory `disks`, checks both
-against [`python/disks.txt`](python/disks.txt), and runs the x86_64 interpreter.
+against [`python/disks.txt`](python/disks.txt), and runs the interpreter for the machine
+it is on. On a Mac all of that happens in a Linux VM named `tinymachines-packs`, made the
+first time, that sees none of the Mac's files; `limactl delete tinymachines-packs` removes it.
 Everything that goes in is pinned in
 [`python/packages.txt`](python/packages.txt), and the two build tools' downloads
 there and in [`python/build.sh`](python/build.sh), so every build gives the same bytes.
