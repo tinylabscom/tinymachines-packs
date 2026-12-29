@@ -157,7 +157,8 @@ Keep `python.key` out of repositories and CI.
 
 ## Release
 
-Run the **Release disks** workflow on `main` and approve it. It builds and checks
+The **Release disks** workflow starts when `python/VERSION` or
+`python/tinymachines.rev` changes on `main`, or when you run it. Approve it. It builds and checks
 the disks, drafts a release named `python/VERSION`, then signs both packs, boots
 the `x86_64` one with a Python script and publishes. The `aarch64` pack is not
 boot-tested. A published release cannot be changed.
