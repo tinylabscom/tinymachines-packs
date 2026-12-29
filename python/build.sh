@@ -23,17 +23,19 @@ fetch() {
     # Alpine deletes superseded packages, so our release keeps a copy of each.
     curl -fsSL --retry 3 -o "$3" \
       "https://github.com/tinylabscom/tinymachines-packs/releases/download/sources/$2"
-  echo "$2  $3" | sha256sum -c --status || { echo "${1##*/} does not match its pin" >&2; exit 1; }
+  sha256sum -c --status <<< "$2  $3" || { echo "${1##*/} does not match its pin" >&2; exit 1; }
 }
 
 # unpack SET ALPINE_ARCH DIR: check each package against its pin, then extract it.
 unpack() {
+  local pins
+  pins=$(awk -v set="$1" '$1 == set { print $2, $3 }' "$here/packages.txt")
   mkdir "$3"
   while read -r name pin; do
     fetch "$alpine/$2/$name" "$pin" "$work/apk"
     # -p: the caller's umask must not decide what the guest may read.
     tar -xzpf "$work/apk" -C "$3" --exclude '.*' --warning=no-unknown-keyword
-  done < <(awk -v set="$1" '$1 == set { print $2, $3 }' "$here/packages.txt")
+  done <<< "$pins"
 }
 unpack "$arch" "$arch" "$work/root"
 unpack "tools-$host" "$host" "$work/tools"
