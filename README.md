@@ -68,10 +68,10 @@ with the publisher's trust; the
 ## Run Python in a machine
 
 The pack adds Python but does not start it: your program does, and it can be a
-Python script. Its first line names the pack's interpreter:
+Python script with the usual first line:
 
 ```python
-#!/software/python/usr/bin/python3.14 -IB
+#!/usr/bin/env python3
 import sys
 
 print(sys.stdin.read().upper(), end="")
@@ -83,10 +83,10 @@ Seal it as any other program:
 tinymachine package seal --program app.py --base disk-packs --pack python app.tinymachine
 ```
 
-Linux takes one option on that first line, so combine them, as `-IB` does. Keep
-the pack's name `python`, because the interpreter's path contains it. A machine
-whose base predates script support cannot start a `#!` program: build its base
-again.
+The machine takes `python3` from this pack. That line takes no options; for
+`-I` or `-B`, name `/software/python/usr/bin/python3.14` instead, which works
+while the pack is named `python`. A machine whose base predates script support
+cannot start a `#!` program: build its base again.
 
 The published `python/python-3.14.11-r0` pack predates this and cannot be named on
 a `#!` line. Until a newer one is published, build and sign your own.
