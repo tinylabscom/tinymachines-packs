@@ -88,7 +88,7 @@ carry credentials or change another pack. Your program decides whether to use it
 ## Install a pack
 
 ```sh
-gh release download python/3.14.11-r1 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+gh release download python/3.14.11-r2 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
@@ -120,8 +120,20 @@ with the publisher's trust; the
 
 ## Run Python in a machine
 
-The pack adds Python but does not start it: your program does, and it can be a
-Python script with the usual first line:
+The pack declares the application `python`, so it runs with no program of yours:
+
+```sh
+tinymachine machine run --pack python -- python -c 'print(6*7)'
+tinymachine package seal --pack python app.tinymachine -- python -c 'print(6*7)'
+```
+
+This needs `python/3.14.11-r2` or newer. A `tinymachine` built before
+[applications](https://github.com/tinylabscom/tinymachines/pull/3) refuses that pack,
+and a base built before them exits 126, so build both again (`just builder`).
+The arguments are stored in the machine, so never pass a credential. `--env` is refused.
+
+Your own program can start Python too, and it can be a Python script with the usual
+first line:
 
 ```python
 #!/usr/bin/env python3
@@ -180,7 +192,7 @@ Keep `python.key` out of repositories and CI.
 The **Release disks** workflow starts when `python/VERSION` or
 `python/tinymachines.rev` changes on `main`, or when you run it. Approve it. It builds and checks
 the disks, drafts a release named `python/VERSION`, then signs both packs and boots
-the `x86_64` one with a Python script. GitHub's `aarch64` runners have no KVM, so the
+the `x86_64` one with a Python script and by name. GitHub's `aarch64` runners have no KVM, so the
 `aarch64` pack is not boot-tested there; [`python/boot-test.sh`](python/boot-test.sh)
 runs the same check on an `aarch64` Linux machine with KVM, and the published
 `python/3.14.11-r1` passed it on a Raspberry Pi 5. Last, the workflow

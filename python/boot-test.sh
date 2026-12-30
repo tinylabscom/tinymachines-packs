@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boot a signed pack under Firecracker with a `#!/usr/bin/env python3` script.
+# Boot a signed pack under Firecracker with a `#!/usr/bin/env python3` script, then by name.
 # release.sh runs this on x86_64; run it on an arm64 machine for the aarch64 pack.
 # usage: python/boot-test.sh PACK TINYMACHINE FIXTURES_DIR (Linux with KVM, the pack's arch)
 # FIXTURES_DIR is `tools/seed/linux-fixtures.sh`'s `fixtures` directory in TinyMachines.
@@ -40,7 +40,6 @@ printf '#!/usr/bin/env python3\nimport sys\nprint(sys.stdin.read().upper(), end=
 sealed=$("$cli" package seal --program app.py --pack python --config owner-build.toml app.tinymachine)
 pack_trust=$(ls packs/*trust.toml)
 cat > run.toml << TOML
-expected_application = "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$sealed")"
 app_trust = "app-trust.toml"
 app_publisher = "fixture"
 app_minimum_generation = 1
@@ -61,7 +60,17 @@ trust = "$pack_trust"
 publisher = "tinylabscom"
 minimum_generation = 1
 TOML
+# Run the machine `package seal` just described, and print the result.
+run() { # SEAL_OUTPUT MACHINE [OPTIONS]
+  { printf 'expected_application = "%s"\n' "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$1")"
+    cat run.toml; } > "$2.toml"
+  "$cli" machine run "$2" --config "$2.toml" "${@:3}" --json || true
+}
 echo booted > input
-result=$("$cli" machine run app.tinymachine --config run.toml --input input --json) || true
+result=$(run "$sealed" app.tinymachine --input input)
 grep -q '"stdout":"BOOTED\\n"' <<< "$result" || die "the pack did not run a script: $result"
 echo "It ran a Python script."
+sealed=$("$cli" package seal --pack python --config owner-build.toml name.tinymachine -- python -c 'print(6*7)')
+result=$(run "$sealed" name.tinymachine)
+grep -q '"stdout":"42\\n"' <<< "$result" || die "the pack did not run by name: $result"
+echo "It ran Python by name."

@@ -25,7 +25,7 @@ sed 's/  /  python-/' "$here/disks.txt" | shasum -a 256 -c -
 
 for arch in aarch64 x86_64; do
   said=$("$cli" package seal-pack --name python --publisher tinylabscom --arch "$arch" \
-    --disk "python-$arch.ext4" --default-memory-mib 512 --minimum-memory-mib 512 \
+    --disk "python-$arch.ext4" --applications "$here/applications.toml" --default-memory-mib 512 --minimum-memory-mib 512 \
     --key "$key" "python-$arch.tinypack")
   echo "$said"
   grep -q "publisher key id: $key_id" <<< "$said" || die "the key is not the one in tinylabscom.public"
