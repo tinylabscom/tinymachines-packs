@@ -1,9 +1,8 @@
 name: Release disks
 
 # Builds and checks the Python disks, drafts a release, and, once the owner
-# approves the run, signs, boot-tests and publishes it. The signing key and the
-# TinyMachines token are secrets of the `release` environment, so only an
-# approved run sees them.
+# approves the run, signs, boot-tests and publishes it. The signing key is a
+# secret of the `release` environment, so only an approved run sees it.
 on:
   # A new version, or a new TinyMachines revision to sign it with.
   push:
@@ -70,26 +69,19 @@ jobs:
           sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0
       # Approving a run approves this exact TinyMachines commit, which signs.
       - name: Fetch TinyMachines
-        env:
-          TOKEN: ${{ secrets.TINYMACHINES_TOKEN }}
         run: |
           rev=$(cat python/tinymachines.rev)
           [[ $rev =~ ^[0-9a-f]{40}$ ]]
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          echo "::add-mask::${auth##* }"
           git init -q "$RUNNER_TEMP/tm"
           cd "$RUNNER_TEMP/tm"
-          git -c http.extraheader="$auth" fetch -q --depth 1 https://github.com/tinylabscom/tinymachines "$rev"
+          git fetch -q --depth 1 https://github.com/tinylabscom/tinymachines "$rev"
           git checkout -q FETCH_HEAD
           [[ $(git rev-parse HEAD) == "$rev" ]]
-      # No secret is in this step's environment. This repository is public and
-      # TinyMachines is not: nothing of its build is logged or uploaded.
       - name: Build TinyMachines and its guest
         run: |
           cd "$RUNNER_TEMP/tm"
-          { cargo build --locked --release --bin tinymachine &&
-            bash tools/seed/linux-fixtures.sh "$RUNNER_TEMP/guest"; } > "$RUNNER_TEMP/build.log" 2>&1 ||
-            { echo "TinyMachines did not build; to see why, build that revision yourself" >&2; exit 1; }
+          cargo build --locked --release --bin tinymachine
+          bash tools/seed/linux-fixtures.sh "$RUNNER_TEMP/guest"
       - name: Sign and boot
         id: sign
         env:
