@@ -26,7 +26,7 @@ if ! grep -q "^$vm Running$" <<< "$instances"; then
     limactl start --tty=false "$vm" >&2
   else
     limactl validate "$here/lima.yaml" >&2 || {
-      echo "This needs a newer Lima. Run 'brew upgrade lima' and try again" >&2; exit 1; }
+      echo "This needs a newer Lima. Run 'brew update && brew upgrade lima' and try again" >&2; exit 1; }
     echo "Creating the Lima VM $vm, once" >&2
     limactl start --tty=false --name "$vm" "$here/lima.yaml" >&2
   fi
