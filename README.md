@@ -88,7 +88,7 @@ carry credentials or change another pack. Your program decides whether to use it
 ## Install a pack
 
 ```sh
-gh release download python/3.14.11-r2 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+gh release download python/3.14.11-r3 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
@@ -177,6 +177,7 @@ Sign a disk with a key you use for nothing else:
 ```sh
 tinymachine key generate python
 tinymachine package seal-pack --name python --publisher YOUR-NAME --arch x86_64 \
+  --pack-version 1 \
   --disk disks/x86_64.ext4 --default-memory-mib 512 --minimum-memory-mib 512 \
   --key python.key python.tinypack
 ```
