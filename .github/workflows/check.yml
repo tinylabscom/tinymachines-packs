@@ -9,21 +9,69 @@ permissions:
   contents: read
 
 jobs:
-  python:
+  # The same disks must come out of every machine, a Mac's included.
+  disks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The names that branch protection requires.
+          - { name: python, os: ubuntu-24.04 }
+          - { name: arm, os: ubuntu-24.04-arm }
+          # TinyMachines needs the macOS 26 SDK to build.
+          - { name: mac, os: macos-26 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: release/tinymachines.sh "$RUNNER_TEMP/tm"
+      - run: |
+          for recipe in packs/*.toml; do
+            "$RUNNER_TEMP/tm/target/release/tinymachine" package build --check "$recipe"
+          done
+
+  # Boot each x86_64 pack and run its test, as a release does, but signed with a key
+  # made here: approving a release then approves packs that have already worked.
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The two kernels take most of the time. linux-fixtures.sh builds its own when
+      # these are not the ones it wants. A release never uses this cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/guest/*kernel-*/vmlinux
+            ${{ runner.temp }}/guest/*kernel-*/kernel.*
+            ${{ runner.temp }}/guest/*kernel-*/source/usr/gen_init_cpio.c
+          key: guest-${{ hashFiles('release/tinymachines.rev') }}
+          restore-keys: guest-
+      - name: Allow Firecracker on this runner
+        run: release/allow-firecracker.sh
+      - name: Build, sign and boot
+        run: release/boot-packs.sh "$RUNNER_TEMP"
+      # Runners differ in their CPU, and a system call that the VM's sandbox refuses
+      # shows only in the kernel's log.
+      - name: Say what a failed boot ran on
+        if: failure()
+        run: |
+          lscpu
+          sudo dmesg | tail -50
+
+  # Every file the list names is the one it says.
+  index:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python/check.sh
-
-  # The same disks must come out of an ARM machine, such as a Mac's Linux VM.
-  arm:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python/check.sh
+      - run: release/test.sh
+      - run: release/arm64/test.sh
+      - run: ./index.sh --check

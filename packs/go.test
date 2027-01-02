@@ -1,0 +1,2 @@
+# What a booted machine with this pack must do; release/boot-test.sh runs it.
+by_name 'go version go1.27.5 linux/'"$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')" go version

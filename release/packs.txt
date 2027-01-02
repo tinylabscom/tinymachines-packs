@@ -1,0 +1,7 @@
+# The packs the Release workflow may publish, one name a line. It uploads the whole
+# pack, software included, unless the recipe has a [[source]]: put software we may not
+# redistribute only in a source, never in packages.
+python
+busybox
+node
+go

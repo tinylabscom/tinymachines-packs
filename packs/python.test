@@ -1,0 +1,9 @@
+# What a booted machine with this pack must do; release/boot-test.sh runs it.
+by_name 42 python -c 'print(6*7)'
+# These need the guest kernel's epoll, eventfd and futex.
+by_name 42 python -c 'import asyncio; print(asyncio.run(asyncio.to_thread(lambda: 6*7)))'
+script BOOTED booted <<'PYTHON'
+#!/usr/bin/env python3
+import sys
+print(sys.stdin.read().strip().upper())
+PYTHON

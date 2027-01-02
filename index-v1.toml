@@ -1,0 +1,73 @@
+# The official packs. Written by index.sh; `just index` after a release.
+
+[[pack]]
+name = "python"
+version = "3.14.11-r5"
+arch = "aarch64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r5/python-aarch64.tinypack"
+size = 38500566
+sha384 = "158e7831f00feb62e1bcd048f7e3de84ff47fba356811cf94348bcf75109cc43705837375c2c852596f5de8864dbee99"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/python/3.14.11-r5"
+
+[[pack]]
+name = "python"
+version = "3.14.11-r5"
+arch = "x86_64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r5/python-x86_64.tinypack"
+size = 36022485
+sha384 = "e6f719da4220e043499207d87f8f3d184c320007d13cca41cfc60dbcba03aff78beea6f9cf1fa48909c9ec3a1c347455"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/python/3.14.11-r5"
+
+[[pack]]
+name = "busybox"
+version = "1.38.0-r0"
+arch = "aarch64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/busybox/1.38.0-r0/busybox-aarch64.tinypack"
+size = 1824975
+sha384 = "88dc9b7483ab107f05b5896e6907cbe6f52e9b677dcf25713b8309c21067169eed9a973afc9eb7634e1a02ef8abe6d26"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/busybox/1.38.0-r0"
+
+[[pack]]
+name = "busybox"
+version = "1.38.0-r0"
+arch = "x86_64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/busybox/1.38.0-r0/busybox-x86_64.tinypack"
+size = 1665230
+sha384 = "656d5e709f79018ff147cfa32d27c57398d79ad1d5d1560ec28f20eb0995ef9271c3f883361d35241f9a62762b5ab507"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/busybox/1.38.0-r0"
+
+[[pack]]
+name = "node"
+version = "26.15.1-r0"
+arch = "aarch64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/node/26.15.1-r0/node-aarch64.tinypack"
+size = 83572940
+sha384 = "a4152069bc00d5eb0286be94fc1396e7e8eb22fb88104afc0494ec8e42eba3c66d482093b929b3b7edcb9d002ecbb584"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/node/26.15.1-r0"
+
+[[pack]]
+name = "node"
+version = "26.15.1-r0"
+arch = "x86_64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/node/26.15.1-r0/node-x86_64.tinypack"
+size = 87300299
+sha384 = "9cde139c9ee1deaf37a91bec27e60e6620fe4e12040f1091b56d7375652c98d943403f3f57d45f029d89346833d091fa"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/node/26.15.1-r0"
+
+[[pack]]
+name = "go"
+version = "1.27.5-r0"
+arch = "aarch64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/go/1.27.5-r0/go-aarch64.tinypack"
+size = 211016084
+sha384 = "7bfc7dce9f64b14e38034fc7c0fc8c92fa5395a89ff0cb902c06557903fc52daf9bde8dd18a99e64ad9c76ceffc343e5"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/go/1.27.5-r0"
+
+[[pack]]
+name = "go"
+version = "1.27.5-r0"
+arch = "x86_64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/go/1.27.5-r0/go-x86_64.tinypack"
+size = 216213907
+sha384 = "9ac877928ea8a7dcd7fc0a8b43dc71175b47315b5c9c2082c7d7e799e3507ada95be4f24dec5d4cd9268cac1b2b6d9c4"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/go/1.27.5-r0"

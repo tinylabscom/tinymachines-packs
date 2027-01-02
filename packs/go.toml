@@ -1,0 +1,25 @@
+# Hashes of the packages and disks are in go.lock; released packs are in index-v1.toml.
+# The Go toolchain, for programs that need no C compiler, so `musl` is named here: it
+# would otherwise come only with the compiler, which is left out.
+name = "go"
+version = "1.27.5-r0"
+publisher = "tinylabscom"
+memory_mib = 2048
+
+alpine = "3.25"
+community = true
+packages = ["go", "musl"]
+exclude = ["binutils", "gcc", "musl-dev"]
+mirror = "https://github.com/tinylabscom/tinymachines-packs/releases/download/sources"
+licenses = ["licenses/go", "licenses/musl"]
+
+[[application]]
+name = "go"
+program = "usr/lib/go/bin/go"
+takes_args = true
+set = { HOME = "/tmp", GOCACHE = "/tmp/gocache", GOTMPDIR = "/tmp", GOTELEMETRY = "off", CGO_ENABLED = "0" }
+
+[[application]]
+name = "gofmt"
+program = "usr/lib/go/bin/gofmt"
+takes_args = true

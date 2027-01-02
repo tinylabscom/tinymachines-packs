@@ -1,0 +1,36 @@
+# Hashes of the packages and disks are in python.lock; released packs are in index-v1.toml.
+# Alpine's CPython. `tinymachine package build packs/python.toml` makes the packs.
+name = "python"
+version = "3.14.11-r5"
+publisher = "tinylabscom"
+memory_mib = 512
+
+alpine = "3.25"
+packages = ["python3"]
+# Alpine deletes superseded packages, so our release keeps a copy of each.
+mirror = "https://github.com/tinylabscom/tinymachines-packs/releases/download/sources"
+
+# GPL libraries, and the two files that need them: line editing at a prompt, and
+# mpdecimal's C++ interface. A program run in a machine uses neither.
+exclude = ["readline", "libgcc", "libstdc++"]
+remove = ["usr/lib/python3.14/lib-dynload/readline.*.so", "usr/lib/libmpdec++.so.*"]
+
+# Alpine's packages leave these out. Python's own is beside its library.
+licenses = [
+  "licenses/bzip2",
+  "licenses/expat",
+  "licenses/libffi",
+  "licenses/mpdecimal",
+  "licenses/musl",
+  "licenses/ncurses",
+  "licenses/openssl",
+  "licenses/xz",
+  "licenses/xz-0BSD",
+  "licenses/zlib",
+]
+
+# What the pack runs by name: `-- python ARGS`. No `env`, so --env is refused.
+[[application]]
+name = "python"
+program = "usr/bin/python3.14"
+takes_args = true
