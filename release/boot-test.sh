@@ -10,6 +10,8 @@ die() { echo "$*" >&2; exit 1; }
 absolute() { echo "$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")"; }
 name=$1 pack=$(absolute "$2") public=$(absolute "$3") cli=$(absolute "$4") guest=$(absolute "$5")
 root=$(cd "$(dirname "$0")/.." && pwd -P)
+# A pack that asks for more memory than the usual 512 MiB gets it.
+memory=$(sed -n 's/^memory_mib = //p' "$root/packs/$name.toml")
 key_id=$(shasum -a 384 "$public" | cut -d' ' -f1)
 arch=$(uname -m)
 
@@ -47,7 +49,7 @@ boot_trust = "boot-trust.toml"
 boot_publisher = "boot-fixture"
 boot_minimum_generation = 1
 max_vcpus = 1
-max_memory_mib = 512
+max_memory_mib = ${memory:-512}
 evidence = "$work/home/state/evidence"
 evidence_key = "$work/home/state/keys/evidence.pkcs8"
 
@@ -67,7 +69,8 @@ boots() { # OUTPUT INPUT SEAL_OPTIONS...
   tests=$((tests + 1))
   machine=test-$tests.tinymachine
   printf '%s\n' "$2" > input
-  sealed=$("$cli" package seal --pack "$name" --config owner-build.toml "$machine" "${@:3}")
+  sealed=$("$cli" package seal --pack "$name" --config owner-build.toml \
+    ${memory:+--memory-mib "$memory"} "$machine" "${@:3}")
   { printf 'expected_application = "%s"\n' "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$sealed")"
     cat run.toml; } > "$machine.toml"
   result=$(RUST_LOG=debug "$cli" machine run "$machine" --config "$machine.toml" --input input --json 2> log || true)
