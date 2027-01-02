@@ -1,8 +1,8 @@
 # Hashes of the packages and disks are in busybox.lock; released packs are in index-v1.toml.
-# Small shell tools. Its shell does not find the other tools by name.
+# Small shell tools.
 # GPL-2.0: its source is in the `sources` release.
 name = "busybox"
-version = "1.38.0-r0"
+version = "1.38.0-r1"
 publisher = "tinylabscom"
 memory_mib = 512
 
@@ -15,3 +15,5 @@ licenses = ["licenses/busybox", "licenses/musl"]
 name = "busybox"
 program = "bin/busybox"
 takes_args = true
+# So that its shell finds the other tools by name.
+set = { PATH = "/software/busybox/bin:/software/busybox/sbin:/software/busybox/usr/bin:/software/busybox/usr/sbin" }

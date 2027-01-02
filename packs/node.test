@@ -1,2 +1,4 @@
 # What a booted machine with this pack must do; release/boot-test.sh runs it.
 by_name 42 node -e 'console.log(6*7)'
+# These need ICU's data.
+by_name '1,234.5 January 1, 1970' node -e 'console.log((1234.5).toLocaleString("en-US"), new Date(0).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" }))'

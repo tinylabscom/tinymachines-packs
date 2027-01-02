@@ -1,2 +1,4 @@
 # What a booted machine with this pack must do; release/boot-test.sh runs it.
 by_name 42 busybox sh -c 'echo $((6*7))'
+# Its shell finds the other tools.
+by_name 2 busybox sh -c 'printf "b\na\n" | sort | wc -l'

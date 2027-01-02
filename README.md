@@ -8,7 +8,7 @@ on it are in TinyMachines, which does not depend on this repository.
 | Pack | Software | Guests | Booted on |
 | --- | --- | --- | --- |
 | [`python`](packs/python.toml) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel, Raspberry Pi 4 and 5 (Firecracker), Apple M1 (HVF) |
-| [`node`](packs/node.toml) | Alpine's Node.js 26.15.1, no `npm`; number and date formatting fails | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
+| [`node`](packs/node.toml) | Alpine's Node.js 26.15.1, no `npm` | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
 | [`busybox`](packs/busybox.toml) | Alpine's BusyBox 1.38.0: a shell and small Unix tools | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
 | [`go`](packs/go.toml) | Alpine's Go 1.27.5, no C compiler | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
 
