@@ -8,7 +8,7 @@ packs, and the release notes say "aarch64 was not boot-tested".
 
 ## Design
 
-A Raspberry Pi 5 watches `main`. For each new commit it builds the packs from their locks,
+A Raspberry Pi watches `main`. For each new commit it builds the packs from their locks,
 boots them, and reports one commit status, `boot-arm64`. The Release workflow publishes
 only when that status on its own commit is `success`.
 
@@ -43,9 +43,9 @@ Actions as their source, or that token could also fake `python` and `boot`.
   guest, keeping both in `DIR`, then builds each pack and runs `release/boot-test.sh` on it.
   It tests every pack and exits nonzero if any failed. `check.yml` runs the same script on
   `x86_64`, so the Pi runs nothing that GitHub has not tried.
-- [ ] Run it on the Pi for the four published packs. If one fails, fix it in a new version:
+- [x] Run it on the Pi for the four published packs. If one fails, fix it in a new version:
   a published release cannot be changed.
-- [ ] Put the result in the README's "Booted on" column.
+- [x] Put the result in the README's "Booted on" column.
 
 **Done when** python, node, busybox and go have each passed or have a known fault.
 
@@ -57,7 +57,7 @@ Actions as their source, or that token could also fake `python` and `boot`.
 - [x] `release/arm64/install.sh` sets up the Pi: a systemd timer, and a user `packs-boot` with
   access to `/dev/kvm` and nothing else. The commit's code runs as that user. Only the
   watcher, a copy that root owns, can read the token.
-- [ ] Run the installer on the Pi, with a fine-grained token for this repository only and
+- [x] Run the installer on the Pi, with a fine-grained token for this repository only and
   "Commit statuses: read and write".
 
 **Done when** a merge gets a status without anyone touching the Pi.
@@ -67,7 +67,8 @@ Actions as their source, or that token could also fake `python` and `boot`.
 - [x] In `release.yml`, before `publish` attests anything, wait up to 60 minutes for
   `boot-arm64` on `$GITHUB_SHA`. Stop on `failure`, and on no answer.
 - [x] Cover success, failure and no answer in `release/test.sh`.
-- [ ] Remove "aarch64 was not boot-tested" from `publish.sh`, the README and `registry.toml`.
+- [x] Remove "aarch64 was not boot-tested" from `publish.sh` and the README, and from
+  `registry.toml` with each pack's next release.
 
 **Done when** a release whose `aarch64` test fails stays a draft.
 
