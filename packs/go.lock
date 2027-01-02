@@ -1,0 +1,16 @@
+# Made by `tinymachine package build`, and renewed by its --update. Do not edit.
+request = "alpine 3.25 +community go musl !binutils !gcc !musl-dev"
+
+[aarch64]
+disk = "f892f2be7902069caa219e9329bc283e9c10955fcfb84c473d5e3e73cf7ad85f"
+
+[aarch64.packages]
+"community/go-1.27.5-r0.apk" = "043b371d9176221d09aa61b378570261351ecfe6fa61f2b1258672ba9d8bcd35"
+"musl-1.2.6-r9.apk" = "0e82253a4e3937157883614bd2f1afc4a7100a0e52c057bddb18c5e5b4af0dd5"
+
+[x86_64]
+disk = "19e420bdfdc563051f21b97078fd10c48905f483a723c4bbf608fa8c9d37dd2b"
+
+[x86_64.packages]
+"community/go-1.27.5-r0.apk" = "fa189ab6389af0ae1cb934a72f0a5007a1b18461cc69577514034cfe579be5c1"
+"musl-1.2.6-r9.apk" = "abd5638563409610d200098550575d482d8d8da2115052659beed0a4d905f688"

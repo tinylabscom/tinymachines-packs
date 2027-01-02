@@ -36,3 +36,14 @@ notes = [
   "Its shell doesn’t find the other tools by name. Call them through busybox, such as busybox ls.",
   "Each release boots its x86_64 pack before it’s published. The aarch64 pack isn’t booted as part of a release.",
 ]
+
+[go]
+title = "Go"
+category = "Languages"
+description = "Alpine’s Go 1.27 toolchain, for building and running Go programs. No C compiler."
+example = "go version"
+notes = [
+  "tinymachine 0.1.0 fetches only python by name. With that version, download this pack and install it with tinymachine package install first.",
+  "Programs that need cgo don’t build.",
+  "Each release boots its x86_64 pack before it’s published. The aarch64 pack isn’t booted as part of a release.",
+]
