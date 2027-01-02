@@ -47,11 +47,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Allow Firecracker on this runner
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq bc bison flex gcc-12 gpgv libelf-dev zlib1g-dev > /dev/null
-          sudo chmod 666 /dev/kvm
-          sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0
+        run: release/allow-firecracker.sh
       # Approving a run approves this exact TinyMachines commit, which signs.
       - name: Build TinyMachines and its guest
         run: |

@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Boot a signed pack under Firecracker and run packs/NAME.test, which calls `by_name`
 # and `script` below.
-# release.sh runs this on x86_64; run it on an arm64 machine for the aarch64 pack.
-# usage: release/boot-test.sh NAME PACK TINYMACHINE FIXTURES_DIR (Linux with KVM, the pack's arch)
+# check.yml and release.sh run this on x86_64; run it on an arm64 machine for the aarch64 pack.
+# usage: release/boot-test.sh NAME PACK PUBLIC_KEY TINYMACHINE FIXTURES_DIR (Linux with KVM, the pack's arch)
 # FIXTURES_DIR is `tools/seed/linux-fixtures.sh`'s `fixtures` directory in TinyMachines.
 set -euo pipefail
-[[ $# == 4 && -f $2 && -x $3 && -d $4 ]] || { sed -n '/^# usage/,/^# FIX/p' "$0" >&2; exit 2; }
+[[ $# == 5 && -f $2 && -f $3 && -x $4 && -d $5 ]] || { sed -n '/^# usage/,/^# FIX/p' "$0" >&2; exit 2; }
 die() { echo "$*" >&2; exit 1; }
 absolute() { echo "$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")"; }
-name=$1 pack=$(absolute "$2") cli=$(absolute "$3") guest=$(absolute "$4")
+name=$1 pack=$(absolute "$2") public=$(absolute "$3") cli=$(absolute "$4") guest=$(absolute "$5")
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-public=$root/tinylabscom.public
 key_id=$(shasum -a 384 "$public" | cut -d' ' -f1)
 arch=$(uname -m)
 

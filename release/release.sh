@@ -21,7 +21,8 @@ for name in "${@:4}"; do
   said=$("$cli" package build --key "$key" "$recipe" "$work")
   echo "$said"
   grep -q "publisher key id: $key_id" <<< "$said" || die "the key is not the one in tinylabscom.public"
-  "$here/boot-test.sh" "$name" "$work/$name-x86_64.tinypack" "$cli" "$guest"
+  "$here/boot-test.sh" "$name" "$work/$name-x86_64.tinypack" \
+    "$here/../tinylabscom.public" "$cli" "$guest"
   tag=$name/$("$here/version.sh" "$name")
   # A draft needs no tag yet, so a second run would silently draft another.
   if ! gh release view "$tag" > /dev/null 2>&1; then

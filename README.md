@@ -171,7 +171,7 @@ A pack is made from one file that you write, its recipe:
 | --- | --- |
 | [`packs/python.toml`](packs/python.toml) | The recipe: name, version, Alpine packages, what to leave out, what runs by name |
 | [`packs/python.lock`](packs/python.lock) | Generated: the SHA-256 of every package and of both disks |
-| [`packs/python.test`](packs/python.test) | What a booted machine with the pack must print, checked before a release |
+| [`packs/python.test`](packs/python.test) | What a booted machine with the pack must print, checked on each pull request and before a release |
 
 ```sh
 tinymachine package build packs/python.toml out
@@ -199,11 +199,13 @@ LGPL package is added, add its source and recipe there too.
 The **Release** workflow starts when a recipe, `release/packs.txt` or
 `release/tinymachines.rev` changes on `main`, or when you run it. It takes each pack
 listed in `release/packs.txt` whose version is not published, and no other: a release
-holds the whole pack, so list only software we may redistribute. Approve
-it. It builds and signs the packs, boots the `x86_64` one to run its test, attests that
-this workflow made them, and publishes them as `NAME/VERSION` with notes that give the
-key ID, the digests, the recipe and the Alpine packages. A published release cannot be
-changed.
+holds the whole pack, so list only software we may redistribute.
+
+Approve it: the pull request's `boot` check has already booted the same disks, signed
+with a throwaway key. It builds and signs the packs, boots the `x86_64` one to run its
+test, attests that this workflow made them, and publishes them as `NAME/VERSION` with
+notes that give the key ID, the digests, the recipe and the Alpine packages. A published
+release cannot be changed.
 
 GitHub's `aarch64` runners have no KVM, so the `aarch64` pack is not boot-tested there.
 [`release/boot-test.sh`](release/boot-test.sh) runs the same check on an `aarch64` Linux

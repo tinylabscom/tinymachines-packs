@@ -33,6 +33,42 @@ jobs:
             "$RUNNER_TEMP/tm/target/release/tinymachine" package build --check "$recipe"
           done
 
+  # Boot each x86_64 pack and run its test, as a release does, but signed with a key
+  # made here: approving a release then approves packs that have already worked.
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The two kernels take most of the time. linux-fixtures.sh builds its own when
+      # these are not the ones it wants. A release never uses this cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/guest/*kernel-*/vmlinux
+            ${{ runner.temp }}/guest/*kernel-*/kernel.*
+            ${{ runner.temp }}/guest/*kernel-*/source/usr/gen_init_cpio.c
+          key: guest-${{ hashFiles('release/tinymachines.rev') }}
+          restore-keys: guest-
+      - name: Allow Firecracker on this runner
+        run: release/allow-firecracker.sh
+      - name: Build TinyMachines and its guest
+        run: |
+          release/tinymachines.sh "$RUNNER_TEMP/tm"
+          bash "$RUNNER_TEMP/tm/tools/seed/linux-fixtures.sh" "$RUNNER_TEMP/guest"
+      - name: Build, sign and boot
+        run: |
+          export TINYMACHINES_HOME=$RUNNER_TEMP/home
+          cli=$RUNNER_TEMP/tm/target/release/tinymachine
+          for recipe in packs/*.toml; do
+            name=$(basename "$recipe" .toml)
+            "$cli" package build "$recipe" "$RUNNER_TEMP/packs"
+            release/boot-test.sh "$name" "$RUNNER_TEMP/packs/$name-x86_64.tinypack" \
+              "$TINYMACHINES_HOME/state/keys/pack.public" "$cli" "$RUNNER_TEMP/guest/fixtures"
+          done
+
   # Every file the list names is the one it says.
   index:
     runs-on: ubuntu-24.04
