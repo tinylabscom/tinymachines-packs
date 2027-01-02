@@ -91,7 +91,8 @@ carry credentials or change another pack. Your program decides whether to use it
 it reads it to fetch a pack by name, and installs only a file that has the listed size
 and digest and the official signature. After publishing a release, run `just index`
 and send the change as a pull request; `tinymachine` moves an installed pack to a
-higher version only. A pack that older `tinymachine` releases or their bases cannot
+higher version only. Each entry's `licenses` link opens that release's notes, which link
+every license text and the sources. A pack that older `tinymachine` releases or their bases cannot
 run belongs in a new `index-v2.toml`, leaving `index-v1.toml` with what they can.
 
 ## Install a pack

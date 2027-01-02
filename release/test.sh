@@ -18,6 +18,7 @@ for name in whole fetched; do
   printf 'name = "%s"\nversion = "1"\n' "$name" > "$repo/packs/$name.toml"
   echo locked > "$repo/packs/$name.lock"
 done
+echo 'licenses = ["licenses/musl"]' >> "$repo/packs/whole.toml"
 printf '[[source]]\ninto = "/x"\n' >> "$repo/packs/fetched.toml"
 chmod +x "$repo"/release/*.sh
 git -C "$repo" init -q
@@ -45,7 +46,8 @@ case "$1 $2" in
       *) exit 1 ;;
     esac ;;
   "release upload") shift 3; for file; do [[ $file == --* ]] || cp "$file" "$DRAFT"; done ;;
-  "release create" | "release edit") ;;
+  "release create") ;;
+  "release edit") printf '%s\n' "$@" > "$DRAFT.notes" ;;
   *) exit 2 ;;
 esac
 STUB
@@ -60,6 +62,8 @@ held() { ls "$DRAFT" | sort | paste -sd' ' -; }
 
 release whole > /dev/null
 [[ $(held) == "whole-aarch64.tinypack whole-x86_64.tinypack" ]] || fail "whole: $(held)"
+"$repo/release/publish.sh" whole "$DRAFT" > /dev/null || fail "publish refused its own files"
+grep -q '^- \[musl\](.*/packs/licenses/musl)$' "$DRAFT.notes" || fail "notes link no license"
 
 rm "$DRAFT"/*
 : > "$GITHUB_OUTPUT"
