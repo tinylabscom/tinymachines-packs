@@ -2,16 +2,16 @@
 
 [[pack]]
 name = "python"
-version = "3.14.11-r3"
+version = "3.14.11-r4"
 arch = "aarch64"
-url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r3/python-aarch64.tinypack"
-size = 67119318
-sha384 = "25e4a7d2d56dbf0fe79dcd23a9c9fc96dbfe4567b33ab8bb225a32d2dbdddc0feb22c358f8ab01b5fefed104e8d20fba"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r4/python-aarch64.tinypack"
+size = 38500566
+sha384 = "eef4facc0a9720ceae90da9e3595f7aff102147ff5ac5ccc653934a4bcb3f1c050a1149876281cba1f39efd36d5940fd"
 
 [[pack]]
 name = "python"
-version = "3.14.11-r3"
+version = "3.14.11-r4"
 arch = "x86_64"
-url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r3/python-x86_64.tinypack"
-size = 67119317
-sha384 = "dab1922864737d8c564fd4862c93c61ca9d35ea6420199cd786aed01058b3822659c9da685d86e798dd6ae84abebd397"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r4/python-x86_64.tinypack"
+size = 36022485
+sha384 = "c95525daf5595a3fd46f54e981b1a695f137aec16b408f0a021e69571aa73b3c371d8eb95c4aaff4c7cb71cb74ad847e"
