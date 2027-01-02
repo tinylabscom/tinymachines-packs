@@ -8,11 +8,14 @@ on it are in TinyMachines, which does not depend on this repository.
 | Pack | Software | Guests | Booted on |
 | --- | --- | --- | --- |
 | [`python`](packs/python.toml) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
+| [`node`](packs/node.toml) | Alpine's Node.js 26.15.1, no `npm`; number and date formatting fails | `aarch64`, `x86_64` | Intel or AMD (Firecracker) |
+| [`busybox`](packs/busybox.toml) | Alpine's BusyBox 1.38.0: a shell and small Unix tools | `aarch64`, `x86_64` | Intel or AMD (Firecracker) |
+| [`go`](packs/go.toml) | Alpine's Go 1.27.5, no C compiler | `aarch64`, `x86_64` | Intel or AMD (Firecracker) |
 
 Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
-under its name, such as `python/3.14.11-r1`. The boots above used the signed packs in
-`python/3.14.11-r0`, on 2026-12-29. Since then each release boots its `x86_64` pack on
-Intel or AMD before it is published, and its `aarch64` pack nowhere.
+under its name, such as `python/3.14.11-r5`. Python's boots above used the signed packs in
+`python/3.14.11-r0`, on 2026-12-29. Since then each release of any pack boots its `x86_64`
+pack on Intel or AMD before it is published, and its `aarch64` pack nowhere.
 
 ## Official signing key
 
@@ -95,10 +98,23 @@ higher version only. Each entry's `licenses` link opens that release's notes, wh
 every license text and the sources. A pack that older `tinymachine` releases or their bases cannot
 run belongs in a new `index-v2.toml`, leaving `index-v1.toml` with what they can.
 
+## Where the hashes are
+
+A recipe holds none. They are beside it, and with each release:
+
+| Hash of | Where |
+| --- | --- |
+| Each Alpine package and both disks | `packs/NAME.lock`, SHA-256; a build that differs is refused |
+| Each released pack | [`index-v1.toml`](index-v1.toml), SHA-384, and the release's notes, SHA-256 |
+| The software in a pack | The pack's own manifest, which the official key signs |
+
+The lock, the list and the notes are not signed themselves. The signature in the pack is
+what `tinymachine` trusts.
+
 ## Install a pack
 
 ```sh
-gh release download python/3.14.11-r3 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
+gh release download python/3.14.11-r5 -R tinylabscom/tinymachines-packs -p python-aarch64.tinypack
 tinymachine package install python-aarch64.tinypack --key tinylabscom.public --key-id KEY_ID
 ```
 
