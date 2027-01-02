@@ -23,9 +23,9 @@
 #define CLAUDE_ROOT "/software/claude-code"
 #endif
 #ifdef __x86_64__
-#define CLAUDE_LOADER CLAUDE_ROOT "/lib/ld-linux-x86-64.so.2"
+#define CLAUDE_LOADER CLAUDE_ROOT "/lib/ld-musl-x86_64.so.1"
 #else
-#define CLAUDE_LOADER CLAUDE_ROOT "/lib/ld-linux-aarch64.so.1"
+#define CLAUDE_LOADER CLAUDE_ROOT "/lib/ld-musl-aarch64.so.1"
 #endif
 #define CLAUDE_LIBRARIES CLAUDE_ROOT "/lib"
 #define CLAUDE_BINARY CLAUDE_ROOT "/package/claude"

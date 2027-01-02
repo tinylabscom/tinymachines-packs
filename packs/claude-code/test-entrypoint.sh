@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compile tm-claude against a fake Claude Code and check what it does with it. Linux only.
-# usage: claude-code/test-entrypoint.sh TINYMACHINES_DIR
+# usage: packs/claude-code/test-entrypoint.sh TINYMACHINES_DIR
 set -euo pipefail
 [[ $# == 1 ]] || { sed -n '/^# usage/p' "$0" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd -P)
@@ -8,8 +8,8 @@ root=$(mktemp -d)
 trap 'rm -rf "${root:?}"' EXIT
 
 case $(uname -m) in
-  x86_64) loader=$root/lib/ld-linux-x86-64.so.2 ;;
-  aarch64) loader=$root/lib/ld-linux-aarch64.so.1 ;;
+  x86_64) loader=$root/lib/ld-musl-x86_64.so.1 ;;
+  aarch64) loader=$root/lib/ld-musl-aarch64.so.1 ;;
   *) echo "unsupported machine $(uname -m)" >&2; exit 1 ;;
 esac
 cc -static -O2 -Wall -Wextra -Werror -I "$1/tools/boot-bundle" \
