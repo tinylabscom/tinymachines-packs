@@ -73,4 +73,5 @@ jobs:
         with:
           persist-credentials: false
       - run: release/test.sh
+      - run: release/arm64/test.sh
       - run: ./index.sh --check

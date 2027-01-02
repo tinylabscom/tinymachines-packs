@@ -231,6 +231,14 @@ GitHub's `aarch64` runners have no KVM, so the `aarch64` pack is not boot-tested
 [`release/boot-packs.sh`](release/boot-packs.sh) runs the same check on an `aarch64` Linux
 machine with KVM, such as a Raspberry Pi 5: `release/boot-packs.sh ~/boot-packs`.
 
+To have a Raspberry Pi boot them for each commit on `main` and report the commit status
+`boot-arm64`, run `sudo release/arm64/install.sh` on it. It asks for a
+[fine-grained token](https://github.com/settings/personal-access-tokens/new) for this
+repository only, with **Commit statuses: read and write** and nothing else. The Pi fetches
+merged commits itself: do not make it a GitHub runner for this public repository, where a
+pull request from a fork could run code on it. To test a commit again, run
+`sudo /usr/local/libexec/packs-watch COMMIT`.
+
 [`release/tinymachines.rev`](release/tinymachines.rev) is the TinyMachines revision that
 builds, signs and boots. Change it in a pull request to use a newer one.
 
