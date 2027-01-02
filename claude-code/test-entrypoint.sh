@@ -74,6 +74,18 @@ expect 0 ''
 [[ $(< "$root/out") == ok ]] || { echo "FAIL: $case_name: $(< "$root/out")" >&2; exit 1; }
 [[ $(head -c 1 "$root/request" | od -An -tu1 | tr -d ' ') == 19 ]] || { echo "FAIL: $case_name: no model request" >&2; exit 1; }
 
+# A connection that is not the turn leaves nothing behind for the one that is.
+case_name="a GET before the POST"
+fake 'url=${ANTHROPIC_BASE_URL##*:}
+exec 3<> "/dev/tcp/127.0.0.1/$url"
+printf "GET / HTTP/1.1\r\n\r\n" >&3
+cat <&3 > /dev/null
+exec 3<> "/dev/tcp/127.0.0.1/$url"
+printf "POST /v1/messages HTTP/1.1\r\ncontent-length: 2\r\n\r\n{}" >&3
+tail -n 1 <&3'
+expect 0 ''
+[[ $(< "$root/out") == ok ]] || { echo "FAIL: $case_name: $(< "$root/out")" >&2; exit 1; }
+
 case_name="a refused turn"
 printf '\x15\0\0\0\x01\x01' > "$root/response"
 expect 4 "$failed"

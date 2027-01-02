@@ -65,11 +65,12 @@ static int write_full(int fd, const unsigned char *src, size_t count)
 }
 
 /* Read one HTTP request: headers, then exactly Content-Length body bytes.
- * The buffer is static and zeroed, so it is always NUL-terminated. */
+ * The buffer is zeroed here, so it is NUL-terminated and holds nothing of an earlier request. */
 static ssize_t read_http(int fd)
 {
     size_t have = 0, head = 0;
     long length = 0;
+    memset(request, 0, sizeof(request));
     while (have < sizeof(request) - 1) {
         if (!head) {
             const char *end = strstr((const char *)request, "\r\n\r\n");
