@@ -80,6 +80,8 @@ The program is the pack's application, so it lives with the pack. Start from `ti
 
 ### Task 3: A key on `--pack` runs
 
+Done: PR #71, merged as `56da757`.
+
 **Files:** Modify `src/commands/run.rs` (the `settings != Settings::default()` refusal near line 114), `src/commands/project.rs` (`run`, `run_words`), `tests/cold_cli.rs` or the CLI test file that covers `--pack` refusals.
 
 **Interfaces:**
