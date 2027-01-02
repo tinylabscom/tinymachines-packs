@@ -1,3 +1,4 @@
+# Hashes of the packages and disks are in busybox.lock; released packs are in index-v1.toml.
 # Small shell tools. Its shell does not find the other tools by name.
 # Before release: add its GPL-2.0 text to licenses and its source to `sources`.
 name = "busybox"
