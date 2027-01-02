@@ -1,3 +1,4 @@
+# Hashes of the packages and disks are in node.lock; released packs are in index-v1.toml.
 # Node.js. Number and date formatting (`Intl`) fails: the builder does not move ICU's data path.
 # Before release: add the GPL texts for libgcc, libstdc++ and busybox, and their sources.
 name = "node"

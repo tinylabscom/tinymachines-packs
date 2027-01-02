@@ -1,6 +1,7 @@
+# Hashes of the packages and disks are in python.lock; released packs are in index-v1.toml.
 # Alpine's CPython. `tinymachine package build packs/python.toml` makes the packs.
 name = "python"
-version = "3.14.11-r4"
+version = "3.14.11-r5"
 publisher = "tinylabscom"
 memory_mib = 512
 
