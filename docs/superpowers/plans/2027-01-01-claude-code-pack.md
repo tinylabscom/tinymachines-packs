@@ -14,9 +14,9 @@ Paths are in `tinylabscom/tinymachines` unless marked `packs:`. Written against 
 
 ## Global Constraints
 
-- Tasks 1, 2 and 4 can start now. Tasks 3 and 5 wait for the packs-by-name plan's `run.rs` and `packs.rs` changes to merge; re-read both first. Task 6 needs that plan's Task 5.
+- Tasks 1, 2, 4 and 8 can start now; Task 8 comes before Task 6. Tasks 3 and 5 wait for the packs-by-name plan's `run.rs` and `packs.rs` changes to merge; re-read both first. Task 6 needs that plan's Task 5.
 - No release, pack or `sources` asset ever holds the Claude Code binary or a disk containing it.
-- Claude Code `2.1.337`, unpatched. Model `claude-sonnet-4-6`. Pack `claude-code`, version `2.1.337-r0`, publisher `tinylabscom`.
+- Claude Code `2.1.358`, unpatched (`2.1.337` until Task 8). Model `claude-sonnet-4-6`. Pack `claude-code`, version `2.1.358-r0`, publisher `tinylabscom`.
 - Prompt at most 16384 bytes of UTF-8; guest request body at most 65495 bytes; 4096 output tokens; one request per run.
 - Software disk at most 512 MiB. Guest memory default and minimum 512 MiB. If either does not fit, stop and ask.
 - The key never enters the guest, an argument, an environment value, output, a log, a receipt or a machine file.
@@ -146,8 +146,8 @@ The program is the pack's application, so it lives with the pack. Start from `ti
 **Interfaces:**
 - Consumes: `package assemble-disk` at `tinymachines.rev`; `claude-code/tm-claude.c` (Task 2).
 - `claude-code/build.sh ARCH NEW_DIR` writes `parts-ARCH.tar.gz`: `bin/tm-claude`, `lib/` (Debian glibc files pinned as in `tools/pins.txt`), `licenses/`. Built with pinned Zig 0.16.0; sorted names, owner 0, fixed mtime `1764547200`, `gzip -n`.
-- The disk is `assemble-disk --layer parts-ARCH.tar.gz --layer claude-code-linux-{arm64,x64}-2.1.337.tgz`. `disks.txt` pins both disks and both parts tarballs.
-- `release.sh` seals with `--name claude-code --publisher tinylabscom --pack-version 2.1.337-r0 --default-memory-mib 512 --minimum-memory-mib 512` and the official key.
+- The disk is `assemble-disk --layer parts-ARCH.tar.gz --layer claude-code-linux-{arm64,x64}-2.1.358.tgz`. `disks.txt` pins both disks and both parts tarballs.
+- `release.sh` seals with `--name claude-code --publisher tinylabscom --pack-version 2.1.358-r0 --default-memory-mib 512 --minimum-memory-mib 512` and the official key.
 - `applications.toml`: `claude` = `bin/tm-claude`; `version` = `bin/tm-claude` with `args = ["--version"]`. Neither takes arguments or `env`.
 - A release of this pack holds exactly `claude-code-ARCH.tinypack-prefix` and `parts-ARCH.tar.gz` for both architectures. The prefix is the first `(pack length - disk length)` bytes of the sealed pack.
 
@@ -156,7 +156,7 @@ Found while doing Tasks 1, 2 and 4: run `claude-code/test-entrypoint.sh` in this
 - [ ] **Step 1:** Write `claude-code/check.sh`: assemble both disks, compare with `disks.txt`, run `--version` from the host's disk. Expect FAIL.
 - [ ] **Step 2:** Write the recipe; build twice to the same bytes.
 - [ ] **Step 3:** Write `tools/test-publish.sh`: `publish.sh claude-code` fails when the draft also holds a `.tinypack`, an `.ext4` or a `.tgz`, using a stub `gh`. Then make it pass: for this pack the asset list must equal the four names above.
-- [ ] **Step 4:** `smoke.sh` boots the sealed pack with `-- version` and expects `2.1.337 (Claude Code)`. No key in CI.
+- [ ] **Step 4:** `smoke.sh` boots the sealed pack with `-- version` and expects `2.1.358 (Claude Code)`. No key in CI.
 - [ ] **Step 5:** Upload glibc's source to `sources` (owner-approved). README: what is downloaded from whom, Anthropic's terms, and that sharing a sealed machine redistributes the binary.
 - [ ] **Step 6:** Commit; open a PR.
 
@@ -172,3 +172,23 @@ Do not start until the owner confirms the three items under "Before publishing" 
 - [ ] **Step 4:** Owner runs one long reply (ask for 3000 words) and records peak guest memory. If it fails at 512 MiB, stop and ask.
 - [ ] **Step 5:** Search the run's output, receipts and machine file for the key; expect no match.
 - [ ] **Step 6:** Tick in `specs/plan.md` only what was witnessed. Commit; open a PR.
+
+---
+
+### Task 8: Move to Claude Code 2.1.358 (before Task 6)
+
+Owner decision, 2027-01-01: it makes the disk smaller. By npm's unpacked sizes, about 58 MiB less on `aarch64` and 97 MiB less on `x86_64`.
+
+**Files:**
+- Modify: `tools/pins.txt` (the four `claude-code` and `claude-bin` lines), `crates/tm-runtime/src/claude.rs` (`API_VERSION`, `API_BETA`, their comments), `tests/support/claude-startup-app.c`, `tests/support/claude-gateway-preflight.py`, `tests/cold_cli.rs`, `tests/firecracker_cli.rs`, `tools/boot-bundle/REFERENCE.md`
+- Modify (`packs:`): any `2.1.337` left under `claude-code/`
+
+**Interfaces:**
+- Produces: `API_BETA` and `API_VERSION` exactly as 2.1.358 sends them with the flags and environment in `claude-code/tm-claude.c`.
+
+- [ ] **Step 1:** Download both npm tarballs, check npm's SHA-512, record the binaries' SHA-256. Check the highest glibc version each needs is no newer than the pinned Debian glibc.
+- [ ] **Step 2:** In a Linux container with no external network, run the new binary through the preflight with `tm-claude.c`'s flags and environment and an inert placeholder key. Capture the sanitized request shape.
+- [ ] **Step 3:** Run `claude::tests` against that shape (`TM_CLAUDE_MESSAGES_SHAPE_FIXTURE`) — expect FAIL if headers or body changed. A new body field needs the owner's review before the host accepts it.
+- [ ] **Step 4:** Update the constants and pins — expect PASS, then `just coverage-fixtures && just check`.
+- [ ] **Step 5:** With the same preflight, record on 2.1.358: a refused request ends at once (`CLAUDE_CODE_MAX_RETRIES=0`); what a `max_tokens` stop prints and its exit status; that `/help` makes no request. Fix `tm-claude.c`'s messages if any differ.
+- [ ] **Step 6:** Commit in each repository.

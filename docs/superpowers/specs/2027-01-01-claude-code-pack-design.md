@@ -57,7 +57,7 @@ Anthropic's software under Anthropic's terms, billed to the user's key.
 
 ### The pack
 
-- Name `claude-code`, version `2.1.337-r0`, architectures `aarch64` and `x86_64`,
+- Name `claude-code`, version `2.1.358-r0`, architectures `aarch64` and `x86_64`,
   publisher `tinylabscom`, the existing key.
 - Disk: `bin/tm-claude` (ours, static), `lib/` (glibc), `package/` (the npm package
   unchanged), `licenses/`. The loader is named on the command line; the binary is not
@@ -65,8 +65,8 @@ Anthropic's software under Anthropic's terms, billed to the user's key.
 - Applications `claude`, program `bin/tm-claude`, and `version` (the same program with
   `--version`, so a release can be boot-tested without a key). No user arguments or `--env`.
 - glibc is LGPL, so its source goes in the `sources` release, as Task 5 and 6 do.
-- 2.1.337 because it is the version the host check was captured from. npm's latest is
-  2.1.358. Moving is a separate change to both repositories.
+- 2.1.358 (owner, 2027-01-01), for a smaller disk. The host check was captured from
+  2.1.337, so it is captured again from 2.1.358 before the pack is built.
 
 ## Commands
 
@@ -117,7 +117,7 @@ user's key. That is the same grant project builds give today.
 
 | | Limit |
 | --- | --- |
-| Software disk | 512 MiB, the existing maximum. 2.1.337 needs about 448 MiB (`aarch64`), 512 MiB (`x86_64`) |
+| Software disk | 512 MiB, the existing maximum. With 2.1.337 the `aarch64` disk was 395 MiB; 2.1.358 should be about 58 MiB smaller |
 | Guest memory | default and minimum 512 MiB, so `--memory-mib` is only needed to go higher |
 | Host disk, first run | about 200 MB downloaded, a pack of about 0.5 GB and a sealed machine of about 0.5 GB |
 
