@@ -85,6 +85,15 @@ block gives a read error, never changed data.
 **What a pack cannot do.** It does not choose the program that runs, open the network,
 carry credentials or change another pack. Your program decides whether to use it.
 
+## The list
+
+[`index-v1.toml`](index-v1.toml) on `main` is how `tinymachine` finds official packs:
+it reads it to fetch a pack by name, and installs only a file that has the listed size
+and digest and the official signature. After publishing a release, run `just index`
+and send the change as a pull request; `tinymachine` moves an installed pack to a
+higher version only. A pack that older `tinymachine` releases or their bases cannot
+run belongs in a new `index-v2.toml`, leaving `index-v1.toml` with what they can.
+
 ## Install a pack
 
 ```sh
@@ -112,9 +121,8 @@ Then seal it into a machine with a Linux program you compiled:
 tinymachine package seal --program app --base disk-packs --pack python app.tinymachine
 ```
 
-`just builder` in TinyMachines sets up the `disk-packs` base, on Apple Silicon. On
-Linux, make one with `tinymachine base seal-fixture --software-mount` and name it in
-`owner-build.toml`. To run the machine from a config file, add a `[[packs]]` entry
+The first `tinymachine machine run --pack` sets up the `disk-packs` base on Apple
+Silicon and on Linux with KVM, as `just builder` in TinyMachines does on a Mac. To run the machine from a config file, add a `[[packs]]` entry
 with the publisher's trust; the
 [TinyMachines README](https://github.com/tinylabscom/tinymachines#readme) shows both.
 
@@ -238,6 +246,7 @@ The [`Justfile`](Justfile) needs [`just`](https://just.systems). `check`, `build
 | `just build NAME DIR` | Builds a pack into `DIR`, signed with this machine's own key |
 | `just update NAME` | Takes the newest packages and writes the lock again |
 | `just release` | Starts the **Release** workflow; signing still waits for approval |
+| `just index` | Rewrites `index-v1.toml` from the release each pack in `release/packs.txt` names |
 | `just runs` | Shows recent workflow runs |
 | `just main` | Switches to `main` and pulls |
 | `just pr [OPTIONS]` | Pushes your branch, opens a pull request if it has none, and returns to `main` |

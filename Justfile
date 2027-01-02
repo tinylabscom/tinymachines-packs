@@ -25,6 +25,10 @@ update NAME:
 release:
     gh workflow run release.yml --ref main
 
+# Rewrite index-v1.toml from the published release of each pack in release/packs.txt
+index:
+    ./index.sh
+
 # Show recent workflow runs
 runs:
     gh run list --limit 10
