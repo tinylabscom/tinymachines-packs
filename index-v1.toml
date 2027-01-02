@@ -1,4 +1,4 @@
-# The official packs. Written by python/index.sh; `just index` after a release.
+# The official packs. Written by index.sh; `just index` after a release.
 
 [[pack]]
 name = "python"

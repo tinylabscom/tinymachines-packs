@@ -14,9 +14,9 @@ build ARCH DISK:
 release:
     gh workflow run release.yml --ref main
 
-# Rewrite index-v1.toml from the published release that python/VERSION names
+# Rewrite index-v1.toml from the published releases that each NAME/VERSION names
 index:
-    python/index.sh
+    ./index.sh
 
 # Show recent workflow runs
 runs:

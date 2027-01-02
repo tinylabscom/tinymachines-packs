@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # index-v1.toml is the list `tinymachine` reads to find official packs. Rewrite it
-# from the published release that VERSION names, or, with --check, prove that
-# every file it lists has the size and SHA-384 it states.
-# usage: python/index.sh [--check]
+# from the published releases that each pack's NAME/VERSION names, or, with --check,
+# prove that every file it lists has the size and SHA-384 it states.
+# usage: ./index.sh [--check]
 set -euo pipefail
 [[ $# == 0 || $*  == --check ]] || { sed -n '/^# usage/p' "$0" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd -P)
-index=$here/../index-v1.toml
+index=$here/index-v1.toml
 work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
 die() { echo "$*" >&2; exit 1; }
@@ -28,15 +28,19 @@ if [[ ${1-} == --check ]]; then
   exit
 fi
 
-version=$(cat "$here/VERSION")
+# shortcut: every VERSION must be published, so one unreleased bump stops the whole
+# rewrite; keep that pack's old entries if releases start to overlap.
 {
-  echo "# The official packs. Written by python/index.sh; \`just index\` after a release."
-  for arch in aarch64 x86_64; do
-    url=https://github.com/tinylabscom/tinymachines-packs/releases/download/python/$version/python-$arch.tinypack
-    fetch "$url"
-    printf '\n[[pack]]\nname = "python"\nversion = "%s"\narch = "%s"\nurl = "%s"\nsize = %s\nsha384 = "%s"\n' \
-      "$version" "$arch" "$url" "$(size)" "$(sha384)"
+  echo "# The official packs. Written by index.sh; \`just index\` after a release."
+  for file in "$here"/*/VERSION; do
+    name=$(basename "$(dirname "$file")") version=$(cat "$file")
+    for arch in aarch64 x86_64; do
+      url=https://github.com/tinylabscom/tinymachines-packs/releases/download/$name/$version/$name-$arch.tinypack
+      fetch "$url"
+      printf '\n[[pack]]\nname = "%s"\nversion = "%s"\narch = "%s"\nurl = "%s"\nsize = %s\nsha384 = "%s"\n' \
+        "$name" "$version" "$arch" "$url" "$(size)" "$(sha384)"
+    done
   done
 } > "$work/index"
 mv "$work/index" "$index"
-echo "Wrote index-v1.toml for python $version"
+echo "Wrote index-v1.toml"

@@ -245,7 +245,7 @@ and `build` need [`gh`](https://cli.github.com) or `git` signed in to GitHub:
 | `just` | Lists the commands |
 | `just check [DIR]` | Builds and checks both disks, keeping them in the new directory `DIR` if given |
 | `just build ARCH DISK` | Builds the disk for `aarch64` or `x86_64` as the new file `DISK` |
-| `just index` | Rewrites `index-v1.toml` from the release `python/VERSION` names |
+| `just index` | Rewrites `index-v1.toml` from the releases each pack's `VERSION` names |
 | `just release` | Starts the **Release disks** workflow; signing still waits for approval |
 | `just runs` | Shows recent workflow runs |
 | `just main` | Switches to `main` and pulls |
