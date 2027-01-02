@@ -69,7 +69,8 @@ boots() { # OUTPUT INPUT SEAL_OPTIONS...
   tests=$((tests + 1))
   machine=test-$tests.tinymachine
   printf '%s\n' "$2" > input
-  sealed=$("$cli" package seal --pack "$name" --config owner-build.toml "$machine" "${@:3}")
+  sealed=$("$cli" package seal --pack "$name" --config owner-build.toml \
+    ${memory:+--memory-mib "$memory"} "$machine" "${@:3}")
   { printf 'expected_application = "%s"\n' "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$sealed")"
     cat run.toml; } > "$machine.toml"
   result=$(RUST_LOG=debug "$cli" machine run "$machine" --config "$machine.toml" --input input --json 2> log || true)
