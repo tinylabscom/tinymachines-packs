@@ -176,7 +176,8 @@ machine's own pack key, and prints the key ID that whoever installs them needs. 
 Every build gives the same disks as the lock, or refuses.
 
 To add a pack, write `packs/NAME.toml` and `packs/NAME.test`, and build it once to
-make the lock. The recipe's fields are in the
+make the lock. To have it released, also add its name to
+[`release/packs.txt`](release/packs.txt). The recipe's fields are in the
 [TinyMachines guide](https://github.com/tinylabscom/tinymachines/blob/main/docs/developers.md#make-a-pack).
 
 To update one, run `just update NAME`, review the lock, and raise the recipe's
@@ -187,8 +188,10 @@ LGPL package is added, add its source and recipe there too.
 
 ## Release
 
-The **Release** workflow starts when a recipe or `release/tinymachines.rev` changes on
-`main`, or when you run it. It takes each pack whose version is not published. Approve
+The **Release** workflow starts when a recipe, `release/packs.txt` or
+`release/tinymachines.rev` changes on `main`, or when you run it. It takes each pack
+listed in `release/packs.txt` whose version is not published, and no other: a release
+holds the whole pack, so list only software we may redistribute. Approve
 it. It builds and signs the packs, boots the `x86_64` one to run its test, attests that
 this workflow made them, and publishes them as `NAME/VERSION` with notes that give the
 key ID, the digests, the recipe and the Alpine packages. A published release cannot be

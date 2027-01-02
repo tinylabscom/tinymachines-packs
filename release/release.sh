@@ -14,6 +14,8 @@ work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
 for name in "${@:4}"; do
   recipe=$here/../packs/$name.toml
+  # Checked here too: this is what uploads.
+  grep -qxF -- "$name" "$here/packs.txt" || die "$name is not in release/packs.txt"
   # Without a lock the build would choose packages that nobody reviewed.
   [[ -f ${recipe%.toml}.lock ]] || die "$name has no lock"
   said=$("$cli" package build --key "$key" "$recipe" "$work")

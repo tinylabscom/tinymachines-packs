@@ -1,13 +1,13 @@
 name: Release
 
-# Once the owner approves the run, builds, signs and boot-tests each pack whose
-# version is not published yet, then publishes it. The signing key is a secret of
+# Once the owner approves the run, builds, signs and boot-tests each pack in
+# release/packs.txt whose version is not published yet, then publishes it. The signing key is a secret of
 # the `release` environment, so only an approved run sees it.
 on:
   # A new version, or a new TinyMachines revision to sign it with.
   push:
     branches: [main]
-    paths: ["packs/*.toml", release/tinymachines.rev]
+    paths: ["packs/*.toml", release/packs.txt, release/tinymachines.rev]
   workflow_dispatch:
 
 permissions:
