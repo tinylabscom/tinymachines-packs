@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Boot a signed pack under Firecracker and run packs/NAME.test, which calls `by_name`
 # and `script` below.
-# check.yml and release.sh run this on x86_64; run it on an arm64 machine for the aarch64 pack.
+# boot-packs.sh and release.sh run this.
 # usage: release/boot-test.sh NAME PACK PUBLIC_KEY TINYMACHINE FIXTURES_DIR (Linux with KVM, the pack's arch)
 # FIXTURES_DIR is `tools/seed/linux-fixtures.sh`'s `fixtures` directory in TinyMachines.
 set -euo pipefail

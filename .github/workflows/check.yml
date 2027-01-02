@@ -54,20 +54,8 @@ jobs:
           restore-keys: guest-
       - name: Allow Firecracker on this runner
         run: release/allow-firecracker.sh
-      - name: Build TinyMachines and its guest
-        run: |
-          release/tinymachines.sh "$RUNNER_TEMP/tm"
-          bash "$RUNNER_TEMP/tm/tools/seed/linux-fixtures.sh" "$RUNNER_TEMP/guest"
       - name: Build, sign and boot
-        run: |
-          export TINYMACHINES_HOME=$RUNNER_TEMP/home
-          cli=$RUNNER_TEMP/tm/target/release/tinymachine
-          for recipe in packs/*.toml; do
-            name=$(basename "$recipe" .toml)
-            "$cli" package build "$recipe" "$RUNNER_TEMP/packs"
-            release/boot-test.sh "$name" "$RUNNER_TEMP/packs/$name-x86_64.tinypack" \
-              "$TINYMACHINES_HOME/state/keys/pack.public" "$cli" "$RUNNER_TEMP/guest/fixtures"
-          done
+        run: release/boot-packs.sh "$RUNNER_TEMP"
       # Runners differ in their CPU, and a system call that the VM's sandbox refuses
       # shows only in the kernel's log.
       - name: Say what a failed boot ran on

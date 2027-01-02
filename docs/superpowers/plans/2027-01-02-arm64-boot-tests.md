@@ -39,11 +39,10 @@ Actions as their source, or that token could also fake `python` and `boot`.
 
 ### 1. A script, run by hand
 
-- [ ] Add `release/boot-arm64.sh [NAME...]`. It builds the pinned TinyMachines and its guest
-  with `release/tinymachines.sh` and `linux-fixtures.sh`, keeping the guest's kernels between
-  runs. Then, for each pack in `release/packs.txt`, it runs `package build` and
-  `release/boot-test.sh`, as `check.yml` does. It tests every pack and exits nonzero if any
-  failed.
+- [x] Add `release/boot-packs.sh DIR [NAME...]`. It builds the pinned TinyMachines and its
+  guest, keeping both in `DIR`, then builds each pack and runs `release/boot-test.sh` on it.
+  It tests every pack and exits nonzero if any failed. `check.yml` runs the same script on
+  `x86_64`, so the Pi runs nothing that GitHub has not tried.
 - [ ] Run it on the Pi for the four published packs. If one fails, fix it in a new version:
   a published release cannot be changed.
 - [ ] Put the result in the README's "Booted on" column.
