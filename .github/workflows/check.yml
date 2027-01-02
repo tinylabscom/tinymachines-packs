@@ -18,7 +18,8 @@ jobs:
           # The names that branch protection requires.
           - { name: python, os: ubuntu-24.04 }
           - { name: arm, os: ubuntu-24.04-arm }
-          - { name: mac, os: macos-15 }
+          # TinyMachines needs the macOS 26 SDK to build.
+          - { name: mac, os: macos-26 }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
