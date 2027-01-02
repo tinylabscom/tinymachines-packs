@@ -1,0 +1,25 @@
+# The Go toolchain, for programs that need no C compiler. Needs a TinyMachines whose
+# recipes take `community`, and a base that runs ordinary programs.
+# Before release: add its BSD-3-Clause text to licenses and its source to `sources`.
+name = "go"
+version = "0-r0"
+publisher = "tinylabscom"
+memory_mib = 2048
+
+alpine = "3.25"
+community = true
+packages = ["go", "musl"]
+exclude = ["binutils", "gcc", "musl-dev"]
+mirror = "https://github.com/tinylabscom/tinymachines-packs/releases/download/sources"
+licenses = ["licenses/musl"]
+
+[[application]]
+name = "go"
+program = "usr/lib/go/bin/go"
+takes_args = true
+set = { HOME = "/tmp", GOCACHE = "/tmp/gocache", GOTMPDIR = "/tmp", GOTELEMETRY = "off", CGO_ENABLED = "0" }
+
+[[application]]
+name = "gofmt"
+program = "usr/lib/go/bin/gofmt"
+takes_args = true
