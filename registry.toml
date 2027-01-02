@@ -1,0 +1,38 @@
+# How https://tinymachines.sh/registry/ describes each pack. It reads this file from `main`;
+# which packs it shows, and their versions, come from index-v1.toml. `tinymachine` does not read it.
+
+[python]
+title = "Python"
+category = "Languages"
+description = "Alpine’s CPython 3.14, with its standard library. No pip or readline."
+example = "python -c 'print(6*7)'"
+notes = [
+  "tinymachine 0.1.0 installs 3.14.11-r3 when you ask for python by name. Newer versions are on the releases page.",
+  "3.14.11-r0 was signed with an earlier official key. Every later version uses the current one.",
+  "Each release boots its x86_64 pack before it’s published. The aarch64 pack isn’t booted as part of a release.",
+]
+# Licenses that are on the disk but not in the recipe's `licenses`.
+[python.licenses]
+python = "https://raw.githubusercontent.com/python/cpython/v3.14.11/LICENSE"
+
+[node]
+title = "Node.js"
+category = "Languages"
+description = "Alpine’s Node.js 26, for running JavaScript. No npm."
+example = "node -e 'console.log(6*7)'"
+notes = [
+  "tinymachine 0.1.0 fetches only python by name. With that version, download this pack and install it with tinymachine package install first.",
+  "Number and date formatting, such as toLocaleString, fails: Node.js doesn’t find its Intl data.",
+  "Each release boots its x86_64 pack before it’s published. The aarch64 pack isn’t booted as part of a release.",
+]
+
+[busybox]
+title = "BusyBox"
+category = "Tools"
+description = "A shell and the small Unix tools, in one program."
+example = "busybox sh -c 'echo $((6*7))'"
+notes = [
+  "tinymachine 0.1.0 fetches only python by name. With that version, download this pack and install it with tinymachine package install first.",
+  "Its shell doesn’t find the other tools by name. Call them through busybox, such as busybox ls.",
+  "Each release boots its x86_64 pack before it’s published. The aarch64 pack isn’t booted as part of a release.",
+]
