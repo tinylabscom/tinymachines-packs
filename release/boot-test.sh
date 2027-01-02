@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Boot a signed pack under Firecracker with a `#!/usr/bin/env python3` script, then by name.
+# Boot a signed pack under Firecracker and run packs/NAME.test, which calls `by_name`
+# and `script` below.
 # release.sh runs this on x86_64; run it on an arm64 machine for the aarch64 pack.
-# usage: python/boot-test.sh PACK TINYMACHINE FIXTURES_DIR (Linux with KVM, the pack's arch)
+# usage: release/boot-test.sh NAME PACK TINYMACHINE FIXTURES_DIR (Linux with KVM, the pack's arch)
 # FIXTURES_DIR is `tools/seed/linux-fixtures.sh`'s `fixtures` directory in TinyMachines.
 set -euo pipefail
-[[ $# == 3 && -f $1 && -x $2 && -d $3 ]] || { sed -n '/^# usage/,/^# FIX/p' "$0" >&2; exit 2; }
+[[ $# == 4 && -f $2 && -x $3 && -d $4 ]] || { sed -n '/^# usage/,/^# FIX/p' "$0" >&2; exit 2; }
 die() { echo "$*" >&2; exit 1; }
 absolute() { echo "$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")"; }
-pack=$(absolute "$1") cli=$(absolute "$2") guest=$(absolute "$3")
-public=$(cd "$(dirname "$0")/.." && pwd -P)/tinylabscom.public
+name=$1 pack=$(absolute "$2") cli=$(absolute "$3") guest=$(absolute "$4")
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+public=$root/tinylabscom.public
 key_id=$(shasum -a 384 "$public" | cut -d' ' -f1)
 arch=$(uname -m)
 
@@ -20,12 +22,12 @@ umask 077
 export TINYMACHINES_HOME=$work/home
 "$cli" init > /dev/null
 # A throwaway base: its keys and trust last only for this run.
-for name in boot app; do
-  "$cli" key generate "$name" > /dev/null
+for role in boot app; do
+  "$cli" key generate "$role" > /dev/null
   publisher=fixture
-  [[ $name == app ]] || publisher=boot-fixture
+  [[ $role == app ]] || publisher=boot-fixture
   printf 'version = 1\nsuite = "tm-dev-mldsa87-sha384-v1"\ngeneration = 1\nvalid_from = 0\nvalid_until = %s\npublisher = "%s"\npublic_key = "%s"\nrevoked_keys = []\nrevoked_manifests = []\n' \
-    $(($(date +%s) + 3600)) "$publisher" "$(od -An -v -tx1 "$name.public" | tr -d ' \n')" > "$name-trust.toml"
+    $(($(date +%s) + 3600)) "$publisher" "$(od -An -v -tx1 "$role.public" | tr -d ' \n')" > "$role-trust.toml"
 done
 pin=$("$cli" base seal-fixture --arch "$arch" --software-mount --kernel "$guest/mailbox/kernel" \
   --initramfs "$guest/mailbox/initramfs.cpio" --provenance "$guest/mailbox/boot.provenance" \
@@ -36,8 +38,6 @@ minimum_generation = 1'
 printf '%s\n' 'boot_signing_key = "boot.key"' 'workload_base = "base.boot"' "workload_base_pin = \"$pin\"" \
   'app_signing_key = "app.key"' '[workload_base_trust]' "$trust" '[prepared_base_trust]' "$trust" > owner-build.toml
 "$cli" package install "$pack" --key "$public" --key-id "$key_id" --config owner-build.toml
-printf '#!/usr/bin/env python3\nimport sys\nprint(sys.stdin.read().upper(), end="")\n' > app.py
-sealed=$("$cli" package seal --program app.py --pack python --config owner-build.toml app.tinymachine)
 pack_trust=$(ls packs/*trust.toml)
 cat > run.toml << TOML
 app_trust = "app-trust.toml"
@@ -60,17 +60,30 @@ trust = "$pack_trust"
 publisher = "tinylabscom"
 minimum_generation = 1
 TOML
-# Run the machine `package seal` just described, and print the result.
-run() { # SEAL_OUTPUT MACHINE [OPTIONS]
-  { printf 'expected_application = "%s"\n' "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$1")"
-    cat run.toml; } > "$2.toml"
-  "$cli" machine run "$2" --config "$2.toml" "${@:3}" --json || true
+tests=0
+# Seal a machine with SEAL_OPTIONS, run it, and compare what it prints.
+boots() { # OUTPUT INPUT SEAL_OPTIONS...
+  local machine result
+  tests=$((tests + 1))
+  machine=test-$tests.tinymachine
+  printf '%s\n' "$2" > input
+  sealed=$("$cli" package seal --pack "$name" --config owner-build.toml "$machine" "${@:3}")
+  { printf 'expected_application = "%s"\n' "$(awk -F'sha384:' '/^application/ { print $2 }' <<< "$sealed")"
+    cat run.toml; } > "$machine.toml"
+  result=$("$cli" machine run "$machine" --config "$machine.toml" --input input --json || true)
+  grep -qF "\"stdout\":\"$1\\n\"" <<< "$result" || die "$name did not print $1: $result"
 }
-echo booted > input
-result=$(run "$sealed" app.tinymachine --input input)
-grep -q '"stdout":"BOOTED\\n"' <<< "$result" || die "the pack did not run a script: $result"
-echo "It ran a Python script."
-sealed=$("$cli" package seal --pack python --config owner-build.toml name.tinymachine -- python -c 'print(6*7)')
-result=$(run "$sealed" name.tinymachine)
-grep -q '"stdout":"42\\n"' <<< "$result" || die "the pack did not run by name: $result"
-echo "It ran Python by name."
+# An application the pack declares, by its name, must print OUTPUT.
+by_name() { # OUTPUT WORDS...
+  boots "$1" "" -- "${@:2}"
+  echo "It ran $2 by name."
+}
+# The `#!` script on stdin, given INPUT, must print OUTPUT.
+script() { # OUTPUT INPUT
+  cat > program
+  boots "$1" "$2" --program program
+  echo "It ran a script."
+}
+# shellcheck source=/dev/null
+source "$root/packs/$name.test"
+[[ $tests -gt 0 ]] || die "packs/$name.test tests nothing"

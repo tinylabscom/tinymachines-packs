@@ -2,15 +2,26 @@
 default:
     @just --list
 
-# Build and check both Python disks, keeping them in DIR if given (Linux, or a Mac with Lima)
-check *DIR:
-    python/linux.sh check {{ DIR }}
+# Check that every recipe still makes the disks in its lock (needs tinymachine)
+check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for recipe in packs/*.toml; do tinymachine package build --check "$recipe"; done
 
-# Build one Python disk: aarch64 or x86_64 (Linux, or a Mac with Lima)
-build ARCH DISK:
-    python/linux.sh build {{ ARCH }} {{ DISK }}
+# Build a pack, signed with this machine's own key, into DIR (needs tinymachine)
+build NAME DIR:
+    tinymachine package build packs/{{ NAME }}.toml {{ DIR }}
 
-# Start the Release disks workflow on main; signing still waits for approval
+# Take the newest packages for a pack and write its lock again; review the change
+update NAME:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    made=$(mktemp -d)
+    trap 'rm -rf "$made"' EXIT
+    tinymachine package build --update packs/{{ NAME }}.toml "$made"
+    git diff --stat packs
+
+# Start the Release workflow on main; signing still waits for approval
 release:
     gh workflow run release.yml --ref main
 

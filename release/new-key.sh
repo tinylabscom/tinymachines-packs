@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Make a new official key that lives only in the `release` environment's secret,
 # and write its public half and ID here. Commit what changes.
-# usage: python/new-key.sh (needs gh, and OpenSSL 3.5 or newer as $OPENSSL)
+# usage: release/new-key.sh (needs gh, and OpenSSL 3.5 or newer as $OPENSSL)
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd -P)
 openssl=${OPENSSL:-openssl}

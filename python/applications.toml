@@ -1,5 +1,0 @@
-# What the pack runs by name: `-- python ARGS`. No `env`, so --env is refused.
-[[application]]
-name = "python"
-program = "usr/bin/python3.14"
-takes_args = true

@@ -1,0 +1,7 @@
+# What a booted machine with this pack must do; release/boot-test.sh runs it.
+by_name 42 python -c 'print(6*7)'
+script BOOTED booted <<'PYTHON'
+#!/usr/bin/env python3
+import sys
+print(sys.stdin.read().strip().upper())
+PYTHON
