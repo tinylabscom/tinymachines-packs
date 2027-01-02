@@ -55,12 +55,19 @@ printf -- '-h \xc3\xa9\xe2\x82\xac\xf0\x9f\x99\x82 \n\n' > "$root/in"
 expect 4 "$failed"
 [[ $(tr '\0' '\n' < "$root/args" | tail -n 2) == $'--\n-h é€🙂' ]] || { echo "FAIL: $case_name" >&2; exit 1; }
 grep -qx 'CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096' "$root/env"
+grep -qx 'CLAUDE_CODE_MAX_RETRIES=0' "$root/env" || { echo "FAIL: retries are not off" >&2; exit 1; }
 
 case_name="--version"
 fake 'echo "$@"'
 : > "$root/in"
 expect 0 '' --version
 [[ $(< "$root/out") == *"package/claude --version" ]] || { echo "FAIL: $case_name: $(< "$root/out")" >&2; exit 1; }
+
+case_name="a command Claude Code answers itself"
+fake 'echo help'
+echo /help > "$root/in"
+expect 4 'tm-claude: Claude Code answered without asking the model; a prompt starting with / is read as a command'
+[[ ! -s $root/out ]]
 
 # One whole turn: the fake sends a request, and the host's answer is on fd 5.
 case_name="a reply"
@@ -72,6 +79,7 @@ printf '\x14\0\0\0\x03ok\n\x15\0\0\0\x01\0' > "$root/response"
 echo hello > "$root/in"
 expect 0 ''
 [[ $(< "$root/out") == ok ]] || { echo "FAIL: $case_name: $(< "$root/out")" >&2; exit 1; }
+one=$(wc -c < "$root/request")
 [[ $(head -c 1 "$root/request" | od -An -tu1 | tr -d ' ') == 19 ]] || { echo "FAIL: $case_name: no model request" >&2; exit 1; }
 
 # A connection that is not the turn leaves nothing behind for the one that is.
@@ -83,6 +91,28 @@ cat <&3 > /dev/null
 exec 3<> "/dev/tcp/127.0.0.1/$url"
 printf "POST /v1/messages HTTP/1.1\r\ncontent-length: 2\r\n\r\n{}" >&3
 tail -n 1 <&3'
+expect 0 ''
+[[ $(< "$root/out") == ok ]] || { echo "FAIL: $case_name: $(< "$root/out")" >&2; exit 1; }
+
+# Claude Code asks again after a reply that reaches the token limit.
+# The second is refused unread, so writing it may raise SIGPIPE.
+twice='trap "" PIPE
+url=${ANTHROPIC_BASE_URL##*:}
+for turn in 1 2; do
+  exec 3<> "/dev/tcp/127.0.0.1/$url"
+  printf "POST /v1/messages HTTP/1.1\r\ncontent-length: 2\r\n\r\n{}" >&3
+  reply=$(tail -n 1 <&3)
+  [[ $turn == 2 ]] || first=$reply
+done'
+case_name="a reply past the token limit"
+fake "$twice
+exit 1"
+expect 4 'tm-claude: the reply passed the 4096-token limit'
+[[ $(wc -c < "$root/request") == "$one" ]] || { echo "FAIL: $case_name: a second model request" >&2; exit 1; }
+
+case_name="a second request, then success"
+fake "$twice
+echo \"\$first\""
 expect 0 ''
 [[ $(< "$root/out") == ok ]] || { echo "FAIL: $case_name: $(< "$root/out")" >&2; exit 1; }
 

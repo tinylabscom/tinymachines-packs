@@ -223,6 +223,8 @@ int main(int argc, char **argv)
             "HOME=/tmp", "PATH=/usr/bin:/bin", url,
             "ANTHROPIC_API_KEY=tm-development-placeholder-not-a-credential",
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1", "CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096",
+            /* A retry is a second request, which only delays the failure. */
+            "CLAUDE_CODE_MAX_RETRIES=0",
             "CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1", "MAX_THINKING_TOKENS=0", NULL,
         };
         if (chdir("/tmp") != 0)
@@ -235,7 +237,7 @@ int main(int argc, char **argv)
     /* The first request is the turn. Any other is refused: one turn per invocation. */
     static unsigned char text[max_app_body];
     size_t text_len = 0;
-    int served = 0, turn_ok = 1;
+    int served = 0, turn_ok = 1, asked_again = 0;
     struct pollfd fds[2] = { { listener, POLLIN, 0 }, { output[0], POLLIN, 0 } };
     while (fds[1].fd >= 0) {
         if (poll(fds, 2, -1) < 0 && errno != EINTR)
@@ -248,6 +250,7 @@ int main(int argc, char **argv)
                     served = 1;
                     turn_ok = serve_model(client, (size_t)got) == 0;
                 } else {
+                    asked_again |= served;
                     static const char busy[] =
                         "HTTP/1.1 503 Service Unavailable\r\nconnection: close\r\ncontent-length: 0\r\n\r\n";
                     write_full(client, (const unsigned char *)busy, sizeof(busy) - 1);
@@ -267,9 +270,17 @@ int main(int argc, char **argv)
     }
     close(output[0]);
     int status;
-    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status) != 0 ||
-        !served || !turn_ok || text_len == 0 ||
-        text_len == sizeof(text) || write_full(STDOUT_FILENO, text, text_len) != 0)
+    int clean = waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    if (clean && !served)
+        return fail(4, "Claude Code answered without asking the model; "
+                       "a prompt starting with / is read as a command");
+    if (!clean || !served || !turn_ok || text_len == 0 || text_len == sizeof(text)) {
+        /* The turn went through, so what failed is Claude Code asking to continue. */
+        if (served && turn_ok && asked_again)
+            return fail(4, "the reply passed the 4096-token limit");
+        return turn_failed();
+    }
+    if (write_full(STDOUT_FILENO, text, text_len) != 0)
         return turn_failed();
     return 0;
 }
