@@ -51,13 +51,14 @@ Actions as their source, or that token could also fake `python` and `boot`.
 
 ### 2. Run it for each commit on `main`
 
-- [ ] On the Pi, an ordinary user of its own with access to `/dev/kvm`, no `sudo`, and no
-  other keys or files.
-- [ ] A fine-grained token for this repository only, with "Commit statuses: write". Only the
-  step that reports can read it: the build and the guests run without it.
-- [ ] A systemd timer that fetches `main` each minute and tests a commit that has no
-  `boot-arm64` status. It sets `pending` first, then `success` or `failure`, and runs one
-  commit at a time, newest first.
+- [x] `release/arm64/watch.sh` fetches `main` each minute and tests every new commit, oldest
+  first: a release waits for its own commit. One whose `packs` and `release` are the same as
+  the last that passed succeeds without a boot.
+- [x] `release/arm64/install.sh` sets up the Pi: a systemd timer, and a user `packs-boot` with
+  access to `/dev/kvm` and nothing else. The commit's code runs as that user. Only the
+  watcher, a copy that root owns, can read the token.
+- [ ] Run the installer on the Pi, with a fine-grained token for this repository only and
+  "Commit statuses: read and write".
 
 **Done when** a merge gets a status without anyone touching the Pi.
 
