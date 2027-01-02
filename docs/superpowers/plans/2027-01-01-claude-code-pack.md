@@ -16,7 +16,7 @@ Paths are in `tinylabscom/tinymachines` unless marked `packs:`. Written against 
 
 - Tasks 1, 2, 4 and 8 can start now; Task 8 comes before Task 6. Tasks 3 and 5 wait for the packs-by-name plan's `run.rs` and `packs.rs` changes to merge; re-read both first. Task 6 needs that plan's Task 5.
 - No release, pack or `sources` asset ever holds the Claude Code binary or a disk containing it.
-- Claude Code `2.1.358`, unpatched (`2.1.337` until Task 8). Model `claude-sonnet-4-6`. Pack `claude-code`, version `2.1.358-r0`, publisher `tinylabscom`.
+- Claude Code `2.1.358`, unpatched. Model `claude-sonnet-4-6`. Pack `claude-code`, version `2.1.358-r0`, publisher `tinylabscom`.
 - Prompt at most 16384 bytes of UTF-8; guest request body at most 65495 bytes; 4096 output tokens; one request per run.
 - Software disk at most 512 MiB. Guest memory default and minimum 512 MiB. If either does not fit, stop and ask.
 - The key never enters the guest, an argument, an environment value, output, a log, a receipt or a machine file.
