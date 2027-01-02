@@ -228,8 +228,8 @@ notes that give the key ID, the digests, the recipe and the Alpine packages. A p
 release cannot be changed.
 
 GitHub's `aarch64` runners have no KVM, so the `aarch64` pack is not boot-tested there.
-[`release/boot-test.sh`](release/boot-test.sh) runs the same check on an `aarch64` Linux
-machine with KVM.
+[`release/boot-packs.sh`](release/boot-packs.sh) runs the same check on an `aarch64` Linux
+machine with KVM, such as a Raspberry Pi 5: `release/boot-packs.sh ~/boot-packs`.
 
 [`release/tinymachines.rev`](release/tinymachines.rev) is the TinyMachines revision that
 builds, signs and boots. Change it in a pull request to use a newer one.
