@@ -15,7 +15,8 @@ on it are in TinyMachines, which does not depend on this repository.
 Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
 under its name, such as `python/3.14.11-r5`. Python's boots above used the signed packs in
 `python/3.14.11-r0`, on 2026-12-29. Since then each release of any pack boots its `x86_64`
-pack on Intel or AMD before it is published, and its `aarch64` pack nowhere.
+pack on Intel or AMD before it is published. Its `aarch64` pack is booted on a Raspberry
+Pi 5 first too, in releases after 2027-01-02.
 
 ## Official signing key
 
@@ -227,7 +228,9 @@ test, attests that this workflow made them, and publishes them as `NAME/VERSION`
 notes that give the key ID, the digests, the recipe and the Alpine packages. A published
 release cannot be changed.
 
-GitHub's `aarch64` runners have no KVM, so the `aarch64` pack is not boot-tested there.
+GitHub's `aarch64` runners have no KVM, so a Raspberry Pi boots the `aarch64` packs. The
+workflow waits an hour for the commit status `boot-arm64`, and publishes nothing without
+it. If the Pi was off, turn it on and re-run the failed job once it has reported.
 [`release/boot-packs.sh`](release/boot-packs.sh) runs the same check on an `aarch64` Linux
 machine with KVM, such as a Raspberry Pi 5: `release/boot-packs.sh ~/boot-packs`.
 

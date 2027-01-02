@@ -10,7 +10,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 repo=$top/repo
 mkdir -p "$repo/release" "$repo/packs" "$top/bin" "$top/draft"
-cp "$here"/{release,publish,assets,version}.sh "$repo/release"
+cp "$here"/{release,publish,assets,version,wait-arm64}.sh "$repo/release"
 printf '#!/bin/sh\n' > "$repo/release/boot-test.sh"
 echo key > "$repo/tinylabscom.public"
 printf 'whole\nfetched\n' > "$repo/release/packs.txt"
@@ -47,6 +47,7 @@ case "$1 $2" in
     esac ;;
   "release upload") shift 3; for file; do [[ $file == --* ]] || cp "$file" "$DRAFT"; done ;;
   "release create") ;;
+  "api "*) [[ -z ${ANSWER-} ]] || echo "$ANSWER" ;;
   "release edit") printf '%s\n' "$@" > "$DRAFT.notes" ;;
   *) exit 2 ;;
 esac
@@ -87,6 +88,12 @@ rm "$DRAFT"/*
 printf 'source = [{ into = "/x" }]\n' >> "$repo/packs/whole.toml"
 ! release whole > /dev/null 2>&1 || fail "released a pack with a source written another way"
 [[ -z $(held) ]] || fail "uploaded: $(held)"
+# A release waits for the aarch64 boot, and no answer is not a pass.
+waits() { ANSWER=$1 TRIES=2 PAUSE=0 "$repo/release/wait-arm64.sh" "$(printf 'a%.0s' {1..40})" > /dev/null 2>&1; }
+waits success || fail "refused a passed aarch64 boot"
+for answer in failure error pending ""; do
+  ! waits "$answer" || fail "took '$answer' for a passed aarch64 boot"
+done
 # The website shows each pack it can find a description for.
 while read -r name; do
   grep -qxF "[$name]" "$here/../registry.toml" || fail "registry.toml does not describe $name"

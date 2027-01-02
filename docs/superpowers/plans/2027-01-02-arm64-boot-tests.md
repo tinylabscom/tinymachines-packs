@@ -64,9 +64,9 @@ Actions as their source, or that token could also fake `python` and `boot`.
 
 ### 3. Make a release wait for it
 
-- [ ] In `release.yml`, before `publish` attests anything, wait up to 60 minutes for
+- [x] In `release.yml`, before `publish` attests anything, wait up to 60 minutes for
   `boot-arm64` on `$GITHUB_SHA`. Stop on `failure`, and on no answer.
-- [ ] Cover success, failure and no answer in `release/test.sh`.
+- [x] Cover success, failure and no answer in `release/test.sh`.
 - [ ] Remove "aarch64 was not boot-tested" from `publish.sh`, the README and `registry.toml`.
 
 **Done when** a release whose `aarch64` test fails stays a draft.
