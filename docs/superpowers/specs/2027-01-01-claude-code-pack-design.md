@@ -4,8 +4,7 @@ Status: **approved** by the owner, 2027-01-01. Nothing is published until the st
 Facts are from tinymachines `531dd18` unless said otherwise.
 
 **Revised** and approved, 2027-01-01: the pack is built from a recipe with
-`tinymachine package build` (`specs/plans/pack-build.md` in tinymachines, draft PR #59,
-not yet merged or booted in a VM), and uses Anthropic's musl build.
+`tinymachine package build` (`specs/plans/pack-build.md` in tinymachines, merged in PR #59), and uses Anthropic's musl build.
 
 ## Intent
 

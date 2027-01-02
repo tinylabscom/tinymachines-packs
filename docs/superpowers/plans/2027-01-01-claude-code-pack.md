@@ -14,7 +14,7 @@ Paths are in `tinylabscom/tinymachines` unless marked `packs:`. Written against 
 
 ## Global Constraints
 
-- Tasks 1, 2 and 8 are done. Task 3 waits for the packs-by-name plan's `run.rs` changes. Tasks 9, 5 and 6 wait for `package build` (PR #59) to merge and for Python to boot from it; re-read the merged `recipe.rs` and `release/` first and add signatures to those tasks then.
+- Tasks 1, 2 and 8 are done. Task 3 waits for the packs-by-name plan's `run.rs` changes. `package build` merged (PR #59, `5e0fc9f`), so Tasks 9, 5 and 6 can be detailed: re-read its `recipe.rs` and `release/` first and add signatures to those tasks.
 - No release, pack or `sources` asset ever holds the Claude Code binary or a disk containing it.
 - Claude Code `2.1.358`, unpatched. Model `claude-sonnet-4-6`. Pack `claude-code`, version `2.1.358-r0`, publisher `tinylabscom`.
 - Prompt at most 16384 bytes of UTF-8; guest request body at most 65495 bytes; 4096 output tokens; one request per run.
@@ -126,7 +126,7 @@ Done, then reverted on PR #57: `package build` writes the disk, so there is no s
 
 ### Task 6 (`packs:`): The `claude-code` recipe
 
-Do not add `packs/claude-code.toml` to `main` before Task 9 Step 3 is merged: the release would offer the whole pack.
+Do not add `packs/claude-code.toml` to `main` before the `package-build` packs branch has merged: its release scripts handle only packs named in `release/packs.txt`. Do not list `claude-code` there before Task 9 Step 3 is merged, or the release would offer the whole pack.
 
 **Files:** Create `packs/claude-code.{toml,lock,test}`, `packs/claude-code/tm-claude.c` (moved from `claude-code/`, with its test), licence texts. Modify `README.md`.
 
