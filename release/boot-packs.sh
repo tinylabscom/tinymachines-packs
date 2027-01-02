@@ -2,7 +2,7 @@
 # Build packs from their locks, signed with a throwaway key, and boot the ones for this
 # machine's architecture. check.yml runs this on x86_64. GitHub has no aarch64 machine
 # with KVM, so run it on one, such as a Raspberry Pi 5, for the aarch64 packs.
-# Every pack is tested, and it fails if any did.
+# Every pack is tested, for at most 15 minutes, and it fails if any did.
 # usage: release/boot-packs.sh DIR [NAME...] (Linux with KVM, not as root; all packs if none is named)
 # DIR keeps TinyMachines and its guest for the next run; the first takes much longer.
 set -euo pipefail
@@ -45,7 +45,7 @@ failed=()
 for name in "${names[@]}"; do
   echo "== $name for $arch"
   if "$cli" package build "$here/../packs/$name.toml" "$work/packs" 9>&- &&
-    "$here/boot-test.sh" "$name" "$work/packs/$name-$arch.tinypack" \
+    timeout --kill-after=30s 15m "$here/boot-test.sh" "$name" "$work/packs/$name-$arch.tinypack" \
       "$TINYMACHINES_HOME/state/keys/pack.public" "$cli" "$dir/guest/fixtures" 9>&-; then
     echo "PASS $name $arch"
   else
