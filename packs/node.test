@@ -1,0 +1,2 @@
+# What a booted machine with this pack must do; release/boot-test.sh runs it.
+by_name 42 node -e 'console.log(6*7)'
