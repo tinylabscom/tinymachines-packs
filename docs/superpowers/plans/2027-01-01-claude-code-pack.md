@@ -151,6 +151,8 @@ The program is the pack's application, so it lives with the pack. Start from `ti
 - `applications.toml`: `claude` = `bin/tm-claude`; `version` = `bin/tm-claude` with `args = ["--version"]`. Neither takes arguments or `env`.
 - A release of this pack holds exactly `claude-code-ARCH.tinypack-prefix` and `parts-ARCH.tar.gz` for both architectures. The prefix is the first `(pack length - disk length)` bytes of the sealed pack.
 
+Found while doing Tasks 1, 2 and 4: run `claude-code/test-entrypoint.sh` in this repo's CI; the parts tarball needs owner 0 and `bin/`, `lib/` and files readable by uid 65534, as assembly keeps the tarball's modes; measure the `x86_64` disk before sealing (`aarch64` is 395 of 512 MiB without licences).
+
 - [ ] **Step 1:** Write `claude-code/check.sh`: assemble both disks, compare with `disks.txt`, run `--version` from the host's disk. Expect FAIL.
 - [ ] **Step 2:** Write the recipe; build twice to the same bytes.
 - [ ] **Step 3:** Write `tools/test-publish.sh`: `publish.sh claude-code` fails when the draft also holds a `.tinypack`, an `.ext4` or a `.tgz`, using a stub `gh`. Then make it pass: for this pack the asset list must equal the four names above.
