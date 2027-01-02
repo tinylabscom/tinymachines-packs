@@ -68,6 +68,13 @@ jobs:
             release/boot-test.sh "$name" "$RUNNER_TEMP/packs/$name-x86_64.tinypack" \
               "$TINYMACHINES_HOME/state/keys/pack.public" "$cli" "$RUNNER_TEMP/guest/fixtures"
           done
+      # Runners differ in their CPU, and a system call that the VM's sandbox refuses
+      # shows only in the kernel's log.
+      - name: Say what a failed boot ran on
+        if: failure()
+        run: |
+          lscpu
+          sudo dmesg | tail -50
 
   # Every file the list names is the one it says.
   index:
