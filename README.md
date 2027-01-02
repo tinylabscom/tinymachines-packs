@@ -199,7 +199,9 @@ LGPL package is added, add its source and recipe there too.
 The **Release** workflow starts when a recipe, `release/packs.txt` or
 `release/tinymachines.rev` changes on `main`, or when you run it. It takes each pack
 listed in `release/packs.txt` whose version is not published, and no other: a release
-holds the whole pack, so list only software we may redistribute.
+holds the whole pack, so list only software we may redistribute. A recipe with a
+`[[source]]`, software downloaded from its own publisher, is the exception: its release
+holds the signatures, recipe and lock, never a pack.
 
 Approve it: the pull request's `boot` check has already booted the same disks, signed
 with a throwaway key. It builds and signs the packs, boots the `x86_64` one to run its

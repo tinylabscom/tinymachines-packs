@@ -80,23 +80,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Take the packs that were signed
+      - name: Take the files that were signed
         env:
           GH_TOKEN: ${{ github.token }}
           PACKS: ${{ needs.sign.outputs.packs }}
           NAMES: ${{ needs.plan.outputs.names }}
         run: |
           read -ra wanted <<< "$NAMES"
+          count=0
           for name in "${wanted[@]}"; do
-            gh release download "$name/$(release/version.sh "$name")" -p "$name-*.tinypack" -D signed
+            for file in $(release/assets.sh "$name"); do
+              gh release download "$name/$(release/version.sh "$name")" -p "$file" -D signed
+              count=$((count + 1))
+            done
           done
           cd signed
-          [[ $(wc -l <<< "$PACKS") == $((2 * ${#wanted[@]})) ]]
+          [[ $(wc -l <<< "$PACKS") == "$count" ]]
           sha256sum -c <<< "$PACKS"
       # A public record that this workflow made these files.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: signed/*.tinypack
+          subject-path: signed/*
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

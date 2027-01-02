@@ -34,6 +34,8 @@ names=$(grep -v '^#' "$here/release/packs.txt")
 {
   echo "# The official packs. Written by index.sh; \`just index\` after a release."
   for name in $names; do
+    # The list holds whole packs only; a pack built on each machine has none.
+    [[ $("$here/release/assets.sh" "$name") != *-prefix* ]] || continue
     version=$("$here/release/version.sh" "$name")
     for arch in aarch64 x86_64; do
       url=https://github.com/tinylabscom/tinymachines-packs/releases/download/$name/$version/$name-$arch.tinypack
