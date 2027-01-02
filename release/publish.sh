@@ -29,7 +29,7 @@ else
 fi
 # The asset names have no spaces, so $listed is split into them.
 # shellcheck disable=SC2086
-notes="$summary aarch64 was not boot-tested.
+notes="$summary Both were boot-tested.
 
 Publisher \`tinylabscom\`, with [this public key]($repo/raw/$revision/tinylabscom.public), whose ID is:
 

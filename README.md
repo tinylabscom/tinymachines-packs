@@ -7,15 +7,17 @@ on it are in TinyMachines, which does not depend on this repository.
 
 | Pack | Software | Guests | Booted on |
 | --- | --- | --- | --- |
-| [`python`](packs/python.toml) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
-| [`node`](packs/node.toml) | Alpine's Node.js 26.15.1, no `npm`; number and date formatting fails | `aarch64`, `x86_64` | Intel or AMD (Firecracker) |
-| [`busybox`](packs/busybox.toml) | Alpine's BusyBox 1.38.0: a shell and small Unix tools | `aarch64`, `x86_64` | Intel or AMD (Firecracker) |
-| [`go`](packs/go.toml) | Alpine's Go 1.27.5, no C compiler | `aarch64`, `x86_64` | Intel or AMD (Firecracker) |
+| [`python`](packs/python.toml) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel, Raspberry Pi 4 and 5 (Firecracker), Apple M1 (HVF) |
+| [`node`](packs/node.toml) | Alpine's Node.js 26.15.1, no `npm`; number and date formatting fails | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
+| [`busybox`](packs/busybox.toml) | Alpine's BusyBox 1.38.0: a shell and small Unix tools | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
+| [`go`](packs/go.toml) | Alpine's Go 1.27.5, no C compiler | `aarch64`, `x86_64` | Intel or AMD and Raspberry Pi 4 (Firecracker) |
 
 Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
-under its name, such as `python/3.14.11-r5`. Python's boots above used the signed packs in
-`python/3.14.11-r0`, on 2026-12-29. Since then each release of any pack boots its `x86_64`
-pack on Intel or AMD before it is published, and its `aarch64` pack nowhere.
+under its name, such as `python/3.14.11-r5`. Each release boots its `x86_64` pack on Intel
+or AMD before it is published, and after 2027-01-02 its `aarch64` pack on a Raspberry Pi
+too. The versions in `index-v1.toml` on that day were booted on a Raspberry Pi 4 after
+they were published. Python's Raspberry Pi 5 and Apple M1 boots were of
+`python/3.14.11-r0`, on 2026-12-29.
 
 ## Official signing key
 
@@ -227,7 +229,9 @@ test, attests that this workflow made them, and publishes them as `NAME/VERSION`
 notes that give the key ID, the digests, the recipe and the Alpine packages. A published
 release cannot be changed.
 
-GitHub's `aarch64` runners have no KVM, so the `aarch64` pack is not boot-tested there.
+GitHub's `aarch64` runners have no KVM, so a Raspberry Pi boots the `aarch64` packs. The
+workflow waits an hour for the commit status `boot-arm64`, and publishes nothing without
+it. If the Pi was off, turn it on and re-run the failed job once it has reported.
 [`release/boot-packs.sh`](release/boot-packs.sh) runs the same check on an `aarch64` Linux
 machine with KVM, such as a Raspberry Pi 5: `release/boot-packs.sh ~/boot-packs`.
 

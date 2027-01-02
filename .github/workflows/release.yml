@@ -71,15 +71,21 @@ jobs:
   publish:
     needs: [plan, sign]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 75
     permissions:
       contents: write
       id-token: write
       attestations: write
+      statuses: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # GitHub has no aarch64 machine with KVM; release/arm64 says what reports this.
+      - name: Wait for the aarch64 packs to boot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: release/wait-arm64.sh "$GITHUB_SHA"
       - name: Take the files that were signed
         env:
           GH_TOKEN: ${{ github.token }}
