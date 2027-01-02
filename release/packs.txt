@@ -1,0 +1,3 @@
+# The packs the Release workflow may publish, one name a line. It uploads the whole
+# pack, software included, so list only software we may redistribute.
+python

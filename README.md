@@ -7,7 +7,7 @@ on it are in TinyMachines, which does not depend on this repository.
 
 | Pack | Software | Guests | Booted on |
 | --- | --- | --- | --- |
-| [`python`](python) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
+| [`python`](packs/python.toml) | Alpine's CPython 3.14.11, no `pip` or `readline` | `aarch64`, `x86_64` | Intel and Raspberry Pi 5 (Firecracker), Apple M1 (HVF) |
 
 Each pack's [releases](https://github.com/tinylabscom/tinymachines-packs/releases) are
 under its name, such as `python/3.14.11-r1`. The boots above used the signed packs in
@@ -163,57 +163,57 @@ cannot start a `#!` program: build its base again.
 
 This needs `python/3.14.11-r1` or newer: the `r0` pack cannot be named on a `#!` line.
 
-## Build and sign
+## Make a pack
 
-On x86_64 or ARM Linux, with `bash`, `curl`, `tar` and `debugfs`, or on a Mac with
-[Lima](https://lima-vm.io) 2.3.2 or newer (`brew install lima`):
+A pack is made from one file that you write, its recipe:
 
-```sh
-python/linux.sh check disks
-```
-
-This builds the disk for each guest in the new directory `disks`, checks both
-against [`python/disks.txt`](python/disks.txt), and runs the interpreter for the machine
-it is on. On a Mac all of that happens in a Linux VM named `tinymachines-packs`, made the
-first time, that sees none of the Mac's files; `limactl delete tinymachines-packs` removes it.
-Everything that goes in is pinned in
-[`python/packages.txt`](python/packages.txt), and the two build tools' downloads
-there and in [`python/build.sh`](python/build.sh), so every build gives the same bytes.
-
-Sign a disk with a key you use for nothing else:
+| File | What it is |
+| --- | --- |
+| [`packs/python.toml`](packs/python.toml) | The recipe: name, version, Alpine packages, what to leave out, what runs by name |
+| [`packs/python.lock`](packs/python.lock) | Generated: the SHA-256 of every package and of both disks |
+| [`packs/python.test`](packs/python.test) | What a booted machine with the pack must print, checked before a release |
 
 ```sh
-tinymachine key generate python
-tinymachine package seal-pack --name python --publisher YOUR-NAME --arch x86_64 \
-  --pack-version 1 \
-  --disk disks/x86_64.ext4 --default-memory-mib 512 --minimum-memory-mib 512 \
-  --key python.key python.tinypack
+tinymachine package build packs/python.toml out
 ```
 
-It writes `python.key`, which stays secret, and `python.public`, and prints the
-key ID. Whoever installs the pack needs the public file and that ID. On a Mac with
-a Secure Enclave, `python.key` works on that Mac only.
+This needs only `tinymachine`, on a Mac or Linux. It writes
+`out/python-aarch64.tinypack` and `out/python-x86_64.tinypack`, signed with this
+machine's own pack key, and prints the key ID that whoever installs them needs. Set
+`publisher` to your own name first: `tinylabscom` is accepted only with the official key.
+Every build gives the same disks as the lock, or refuses.
 
-Keep `python.key` out of repositories and CI.
+To add a pack, write `packs/NAME.toml` and `packs/NAME.test`, and build it once to
+make the lock. To have it released, also add its name to
+[`release/packs.txt`](release/packs.txt). The recipe's fields are in the
+[TinyMachines guide](https://github.com/tinylabscom/tinymachines/blob/main/docs/developers.md#make-a-pack).
+
+To update one, run `just update NAME`, review the lock, and raise the recipe's
+`version`: upstream's version, then `-r` and a number that goes up with each release of
+ours. Alpine deletes superseded packages, so also add each new one to this repository's
+`sources` release, named by its SHA-256; builds fall back to that copy. When a GPL or
+LGPL package is added, add its source and recipe there too.
 
 ## Release
 
-The **Release disks** workflow starts when `python/VERSION` or
-`python/tinymachines.rev` changes on `main`, or when you run it. Approve it. It builds and checks
-the disks, drafts a release named `python/VERSION`, then signs both packs and boots
-the `x86_64` one with a Python script and by name. GitHub's `aarch64` runners have no KVM, so the
-`aarch64` pack is not boot-tested there; [`python/boot-test.sh`](python/boot-test.sh)
-runs the same check on an `aarch64` Linux machine with KVM, and the published
-`python/3.14.11-r1` passed it on a Raspberry Pi 5. Last, the workflow
-attests that this workflow made both packs and publishes them, with notes that give the
-key ID, the digests, the recipe's revision and the Alpine packages. A published release
-cannot be changed.
+The **Release** workflow starts when a recipe, `release/packs.txt` or
+`release/tinymachines.rev` changes on `main`, or when you run it. It takes each pack
+listed in `release/packs.txt` whose version is not published, and no other: a release
+holds the whole pack, so list only software we may redistribute. Approve
+it. It builds and signs the packs, boots the `x86_64` one to run its test, attests that
+this workflow made them, and publishes them as `NAME/VERSION` with notes that give the
+key ID, the digests, the recipe and the Alpine packages. A published release cannot be
+changed.
 
-[`python/tinymachines.rev`](python/tinymachines.rev) is the TinyMachines revision
-that signs and boots. Change it in a pull request to use a newer one.
+GitHub's `aarch64` runners have no KVM, so the `aarch64` pack is not boot-tested there.
+[`release/boot-test.sh`](release/boot-test.sh) runs the same check on an `aarch64` Linux
+machine with KVM.
+
+[`release/tinymachines.rev`](release/tinymachines.rev) is the TinyMachines revision that
+builds, signs and boots. Change it in a pull request to use a newer one.
 
 The official key is a secret of the `release` environment, so whoever can approve
-a run can sign. [`python/new-key.sh`](python/new-key.sh) replaces the key.
+a run can sign. [`release/new-key.sh`](release/new-key.sh) replaces the key.
 
 ## Licenses
 
@@ -225,28 +225,28 @@ out, with the one Python module and the one library that need them. `xz-libs` li
 GPL terms for XZ Utils as a whole; the disk has only its `liblzma`, which is 0BSD.
 The other packages are permissive, and SQLite is public domain.
 
-The license texts are in [`python/licenses`](python/licenses), from each project's
+The license texts are in [`packs/licenses`](packs/licenses), from each project's
 own release, and in `/licenses` on the disk. Python's is
 `/usr/lib/python3.14/LICENSE.txt`. The `sources` release does hold GPL packages:
-the pinned `e2fsprogs` that builds the disk and `patchelf` that prepares Python,
-neither of which is on it. Their
-source is in the same release: `e2fsprogs-1.47.4.tar.gz` and
+`e2fsprogs` and `patchelf`, which built the disks up to `python/3.14.11-r3` and are on
+none of them. Their source is in the same release: `e2fsprogs-1.47.4.tar.gz` and
 `util-linux-2.42.4.tar.xz` (for `libblkid`), and `patchelf-0.18.0.tar.gz`. The
 first two come with the Alpine recipe and
 patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
 
 ## Common commands
 
-The [`Justfile`](Justfile) needs [`just`](https://just.systems), and all but `check`
-and `build` need [`gh`](https://cli.github.com) or `git` signed in to GitHub:
+The [`Justfile`](Justfile) needs [`just`](https://just.systems). `check`, `build` and
+`update` need `tinymachine`; the others need [`gh`](https://cli.github.com) or `git` signed in to GitHub:
 
 | Command | What it does |
 | --- | --- |
 | `just` | Lists the commands |
-| `just check [DIR]` | Builds and checks both disks, keeping them in the new directory `DIR` if given |
-| `just build ARCH DISK` | Builds the disk for `aarch64` or `x86_64` as the new file `DISK` |
-| `just index` | Rewrites `index-v1.toml` from the releases each pack's `VERSION` names |
-| `just release` | Starts the **Release disks** workflow; signing still waits for approval |
+| `just check` | Checks that every recipe still makes the disks in its lock |
+| `just build NAME DIR` | Builds a pack into `DIR`, signed with this machine's own key |
+| `just update NAME` | Takes the newest packages and writes the lock again |
+| `just release` | Starts the **Release** workflow; signing still waits for approval |
+| `just index` | Rewrites `index-v1.toml` from the release each pack in `release/packs.txt` names |
 | `just runs` | Shows recent workflow runs |
 | `just main` | Switches to `main` and pulls |
 | `just pr [OPTIONS]` | Pushes your branch, opens a pull request if it has none, and returns to `main` |
@@ -254,11 +254,3 @@ and `build` need [`gh`](https://cli.github.com) or `git` signed in to GitHub:
 `just pr` needs a branch with everything committed. `OPTIONS`, such as `--title`, go
 to `gh pr create`. When `auser` runs it, the pull request also merges itself once the
 required check passes, if the repository's **Allow auto-merge** setting is on.
-
-## Update the pins
-
-Edit `packages.txt`, update `licenses` to match, build, and put the new digests in
-`disks.txt`. Put the release's name in `python/VERSION`: Python's version, then `-r`
-and a number that goes up with each release of ours. Alpine deletes superseded packages, so also add each new one to this
-repository's `sources` release, named by its SHA-256. `build.sh` falls back to that
-copy. When a GPL or LGPL package there changes, add its source and recipe too.

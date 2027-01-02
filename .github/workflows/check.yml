@@ -9,24 +9,29 @@ permissions:
   contents: read
 
 jobs:
-  python:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  # The same disks must come out of every machine, a Mac's included.
+  disks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The names that branch protection requires.
+          - { name: python, os: ubuntu-24.04 }
+          - { name: arm, os: ubuntu-24.04-arm }
+          # TinyMachines needs the macOS 26 SDK to build.
+          - { name: mac, os: macos-26 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python/check.sh
-
-  # The same disks must come out of an ARM machine, such as a Mac's Linux VM.
-  arm:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python/check.sh
+      - run: release/tinymachines.sh "$RUNNER_TEMP/tm"
+      - run: |
+          for recipe in packs/*.toml; do
+            "$RUNNER_TEMP/tm/target/release/tinymachine" package build --check "$recipe"
+          done
 
   # Every file the list names is the one it says.
   index:

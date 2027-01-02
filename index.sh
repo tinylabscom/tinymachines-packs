@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # index-v1.toml is the list `tinymachine` reads to find official packs. Rewrite it
-# from the published releases that each pack's NAME/VERSION names, or, with --check,
+# from the published release of each pack in release/packs.txt, or, with --check,
 # prove that every file it lists has the size and SHA-384 it states.
 # usage: ./index.sh [--check]
 set -euo pipefail
@@ -28,12 +28,13 @@ if [[ ${1-} == --check ]]; then
   exit
 fi
 
-# shortcut: every VERSION must be published, so one unreleased bump stops the whole
+names=$(grep -v '^#' "$here/release/packs.txt")
+# shortcut: every listed version must be published, so one unreleased bump stops the whole
 # rewrite; keep that pack's old entries if releases start to overlap.
 {
   echo "# The official packs. Written by index.sh; \`just index\` after a release."
-  for file in "$here"/*/VERSION; do
-    name=$(basename "$(dirname "$file")") version=$(cat "$file")
+  for name in $names; do
+    version=$("$here/release/version.sh" "$name")
     for arch in aarch64 x86_64; do
       url=https://github.com/tinylabscom/tinymachines-packs/releases/download/$name/$version/$name-$arch.tinypack
       fetch "$url"
