@@ -2,3 +2,5 @@
 # pack, software included, unless the recipe has a [[source]]: put software we may not
 # redistribute only in a source, never in packages.
 python
+busybox
+node

@@ -40,8 +40,9 @@ names=$(grep -v '^#' "$here/release/packs.txt")
     for arch in aarch64 x86_64; do
       url=https://github.com/tinylabscom/tinymachines-packs/releases/download/$name/$version/$name-$arch.tinypack
       fetch "$url"
-      printf '\n[[pack]]\nname = "%s"\nversion = "%s"\narch = "%s"\nurl = "%s"\nsize = %s\nsha384 = "%s"\n' \
-        "$name" "$version" "$arch" "$url" "$(size)" "$(sha384)"
+      printf '\n[[pack]]\nname = "%s"\nversion = "%s"\narch = "%s"\nurl = "%s"\nsize = %s\nsha384 = "%s"\nlicenses = "%s"\n' \
+        "$name" "$version" "$arch" "$url" "$(size)" "$(sha384)" \
+        "https://github.com/tinylabscom/tinymachines-packs/releases/tag/$name/$version"
     done
   done
 } > "$work/index"
