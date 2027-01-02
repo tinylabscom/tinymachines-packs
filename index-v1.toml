@@ -53,3 +53,21 @@ url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/node/
 size = 87300299
 sha384 = "9cde139c9ee1deaf37a91bec27e60e6620fe4e12040f1091b56d7375652c98d943403f3f57d45f029d89346833d091fa"
 licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/node/26.15.1-r0"
+
+[[pack]]
+name = "go"
+version = "1.27.5-r0"
+arch = "aarch64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/go/1.27.5-r0/go-aarch64.tinypack"
+size = 211016084
+sha384 = "7bfc7dce9f64b14e38034fc7c0fc8c92fa5395a89ff0cb902c06557903fc52daf9bde8dd18a99e64ad9c76ceffc343e5"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/go/1.27.5-r0"
+
+[[pack]]
+name = "go"
+version = "1.27.5-r0"
+arch = "x86_64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/go/1.27.5-r0/go-x86_64.tinypack"
+size = 216213907
+sha384 = "9ac877928ea8a7dcd7fc0a8b43dc71175b47315b5c9c2082c7d7e799e3507ada95be4f24dec5d4cd9268cac1b2b6d9c4"
+licenses = "https://github.com/tinylabscom/tinymachines-packs/releases/tag/go/1.27.5-r0"
