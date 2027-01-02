@@ -25,6 +25,7 @@ Paths are in `tinylabscom/tinymachines` unless marked `packs:`. Written against 
 - Follow `AGENTS.md`: no AI or tool attribution in commits or pull requests.
 - Each `tinymachines` task ends with `just check` and `just coverage-check` passing; `just deps` unchanged.
 - Publishing, signing and live turns with a real key are the owner's.
+- The pack kernel has no `epoll` today; the Claude pack needs PR #64 (packs on the image kernel) merged before Task 6 boots.
 
 ## Review Focus
 
