@@ -185,7 +185,8 @@ Every build gives the same disks as the lock, or refuses.
 
 To add a pack, write `packs/NAME.toml` and `packs/NAME.test`, and build it once to
 make the lock. To have it released, also add its name to
-[`release/packs.txt`](release/packs.txt). The recipe's fields are in the
+[`release/packs.txt`](release/packs.txt) and describe it in [`registry.toml`](registry.toml),
+which [the website](https://tinymachines.sh/registry/) reads. The recipe's fields are in the
 [TinyMachines guide](https://github.com/tinylabscom/tinymachines/blob/main/docs/developers.md#make-a-pack).
 
 To update one, run `just update NAME`, review the lock, and raise the recipe's

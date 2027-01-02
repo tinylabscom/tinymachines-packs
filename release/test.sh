@@ -83,4 +83,8 @@ rm "$DRAFT"/*
 printf 'source = [{ into = "/x" }]\n' >> "$repo/packs/whole.toml"
 ! release whole > /dev/null 2>&1 || fail "released a pack with a source written another way"
 [[ -z $(held) ]] || fail "uploaded: $(held)"
+# The website shows each pack it can find a description for.
+while read -r name; do
+  grep -qxF "[$name]" "$here/../registry.toml" || fail "registry.toml does not describe $name"
+done < <(grep -v '^#' "$here/packs.txt")
 echo "ok"
