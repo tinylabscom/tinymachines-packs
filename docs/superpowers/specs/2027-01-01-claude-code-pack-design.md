@@ -3,6 +3,10 @@
 Status: **approved** by the owner, 2027-01-01. Nothing is published until the steps under "Before publishing" are done.
 Facts are from tinymachines `531dd18` unless said otherwise.
 
+**Revised** and approved, 2027-01-01: the pack is built from a recipe with
+`tinymachine package build` (`specs/plans/pack-build.md` in tinymachines, draft PR #59,
+not yet merged or booted in a VM), and uses Anthropic's musl build.
+
 ## Intent
 
 The second official pack (`specs/plan.md`, "Second official pack: Claude Code"): one
@@ -31,23 +35,26 @@ Anthropic's binary is never in our releases or packs we host (decision log,
 
 ### Approaches
 
-1. **Sign the pack, assemble it on the user's machine (recommended).** We publish the
-   signed prefix (manifest and signature, a few KB) and a `parts` tarball of what we may
-   ship: our entrypoint, glibc and licence texts. `tinymachine` downloads both and
-   Anthropic's npm tarball, builds the disk with the `tm-oci` writer, and appends it to
-   the prefix. The result is byte for byte an ordinary `.tinypack`, checked against the
-   same size and SHA-384 pin as `python`. No format change.
-   Cost: any change to the writer's output breaks the pin, so pack and `tinymachine`
+1. **Sign the pack, build its disk on the user's machine from the recipe's lock
+   (chosen).** We publish the signed prefix (manifest and signature, a few KB), the
+   lock and our entrypoint tarball. `tinymachine` downloads them and the files the
+   lock names, runs the same builder that made the release, and appends the disk to
+   the prefix. The result is byte for byte an ordinary `.tinypack`, checked against
+   the same size and SHA-384 pin as `python`. No format change.
+   Cost: any change to the builder's output breaks the pin, so pack and `tinymachine`
    revision move together.
-2. **Build a local pack signed with the user's key.** Less code, but no official
-   signature, so nothing says the disk is the one we tested.
-3. **Ship the binary in the release.** Same as `python`, but needs an agreement with
-   Anthropic that we do not have.
+2. **A separate assembler and a `parts` tarball** (the first version of this design).
+   A second disk builder beside `package build`, and a pack with its own scripts.
+3. **Build a local pack signed with the user's key.** No official signature, so
+   nothing says the disk is the one we tested.
+4. **Ship the binary in the release.** Needs an agreement with Anthropic that we do
+   not have.
 
 ```mermaid
 flowchart LR
-  R["Our release: signed prefix, parts tarball"] --> B["tinymachine builds the disk"]
+  R["Our release: signed prefix, lock, entrypoint"] --> B["tinymachine builds the disk"]
   N["npm: pinned Claude Code tarball"] --> B
+  A["Alpine: pinned musl"] --> B
   B --> P["prefix + disk = .tinypack, checked against the pin"]
 ```
 
@@ -59,14 +66,17 @@ Anthropic's software under Anthropic's terms, billed to the user's key.
 
 - Name `claude-code`, version `2.1.358-r0`, architectures `aarch64` and `x86_64`,
   publisher `tinylabscom`, the existing key.
-- Disk: `bin/tm-claude` (ours, static), `lib/` (glibc), `package/` (the npm package
-  unchanged), `licenses/`. The loader is named on the command line; the binary is not
-  patched.
-- Applications `claude`, program `bin/tm-claude`, and `version` (the same program with
+- `packs/claude-code.toml`, its generated lock, its boot test, licence texts, and our
+  entrypoint's source. No build or release scripts of its own.
+- Disk: our static entrypoint, Alpine's musl, and Anthropic's npm package
+  `@anthropic-ai/claude-code-linux-{arm64,x64}-musl` unchanged. The builder never
+  rewrites a file that came from a URL, and the loader is named on the command line.
+- Each musl binary needs only `libc.musl-ARCH.so.1` (read from the ELF headers of
+  2.1.358, not yet run). musl is MIT, so there is no source to publish for it.
+- Applications `claude`, our entrypoint, and `version` (the same program with
   `--version`, so a release can be boot-tested without a key). No user arguments or `--env`.
-- glibc is LGPL, so its source goes in the `sources` release, as Task 5 and 6 do.
 - 2.1.358 (owner, 2027-01-01), for a smaller disk. The host check was captured from
-  2.1.337, so it is captured again from 2.1.358 before the pack is built.
+  the glibc build, so it is captured again from the musl build before release.
 
 ## Commands
 
@@ -117,7 +127,7 @@ user's key. That is the same grant project builds give today.
 
 | | Limit |
 | --- | --- |
-| Software disk | 512 MiB, the existing maximum. With 2.1.337 the `aarch64` disk was 395 MiB; 2.1.358 should be about 58 MiB smaller |
+| Software disk | 512 MiB, the existing maximum. The 2.1.358 musl binary is 326 MiB on `aarch64` and 302 MiB on `x86_64`; the disks are not built yet |
 | Guest memory | default and minimum 512 MiB, so `--memory-mib` is only needed to go higher |
 | Host disk, first run | about 200 MB downloaded, a pack of about 0.5 GB and a sealed machine of about 0.5 GB |
 
@@ -128,29 +138,30 @@ either does not fit, stop and ask before raising a limit.
 ## Changes
 
 No new crate, and none for a pack. The application is the pack's: its entrypoint and
-recipe live here. `tinymachines` changes only what a pack cannot carry, because a pack
-runs in the guest and the key stays on the host.
+recipe live here. `tinymachines` changes only what any pack could use, plus the host's
+existing key handling.
 
-`tinymachines`, in existing crates:
+`tinymachines`:
 
 1. `claude.rs`, the host check that already exists: the limits above.
 2. `--model-credential` on `--pack` runs.
-3. `packs.rs`: a published pack may list parts to assemble; build with `tm-oci`.
-4. A command or test helper that writes the disk the same way, for the release
-   (`SealedPack::write` in `tm-build` already writes prefix and disk).
+3. Recipes: a pinned tarball from a URL, per architecture. Its files are never
+   rewritten, and the tarball is never copied to the `sources` mirror.
+4. Recipes: publish the signed prefix only.
+5. `packs.rs`: a published pack may be a prefix and a lock, built on this machine.
 
-`tinymachines-packs`, on top of Task 5: a `claude-code/` directory with the entrypoint
-(errors on standard error, prompt passed after `--`) and the recipe. Its release signs the
-pack, publishes only the prefix and `parts`, and **fails if any asset is a whole pack, a
-disk or the Claude binary**. The workflow downloads Claude Code to build and boot-test.
-The boot test runs `--version` only; CI holds no API key.
+`tinymachines-packs`: the recipe files above. The release scripts honor "prefix only"
+and **fail if any asset is a whole pack, a disk or the Claude binary**. This lands
+before the Claude recipe reaches `main`, because today `release/unpublished.sh` selects
+every recipe and `release/release.sh` uploads whole packs. CI holds no API key; the
+boot test runs `--version`.
 
-Order: Task 5 and phase B's `run.rs`/`packs.rs` work first, then this.
+Order: `package build` merges and Python boots from it first, then 3 to 5, then the pack.
 
 ## Checks
 
 - Both architectures assemble to the pinned bytes, on macOS and Linux.
-- Wrong or truncated npm tarball, parts or prefix: refused, nothing installed.
+- Wrong or truncated npm tarball, Alpine package, entrypoint, lock or prefix: refused, nothing installed.
 - No key, a key file that is not 0600, an oversized prompt, a second request: refused.
 - One live turn with an owner-run key on HVF, and Firecracker `x86_64` and `aarch64`,
   before the pack is announced. A skipped test is not a witness.
