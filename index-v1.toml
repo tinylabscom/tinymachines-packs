@@ -1,0 +1,17 @@
+# The official packs. Written by python/index.sh; `just index` after a release.
+
+[[pack]]
+name = "python"
+version = "3.14.11-r3"
+arch = "aarch64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r3/python-aarch64.tinypack"
+size = 67119318
+sha384 = "25e4a7d2d56dbf0fe79dcd23a9c9fc96dbfe4567b33ab8bb225a32d2dbdddc0feb22c358f8ab01b5fefed104e8d20fba"
+
+[[pack]]
+name = "python"
+version = "3.14.11-r3"
+arch = "x86_64"
+url = "https://github.com/tinylabscom/tinymachines-packs/releases/download/python/3.14.11-r3/python-x86_64.tinypack"
+size = 67119317
+sha384 = "dab1922864737d8c564fd4862c93c61ca9d35ea6420199cd786aed01058b3822659c9da685d86e798dd6ae84abebd397"
