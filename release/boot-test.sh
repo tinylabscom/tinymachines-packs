@@ -21,7 +21,8 @@ cd "$work"
 umask 077
 export TINYMACHINES_HOME=$work/home
 "$cli" init > /dev/null
-# A throwaway base: its keys and trust last only for this run.
+# A throwaway base on the guest that users' packs run on. Its keys and trust last only
+# for this run.
 for role in boot app; do
   "$cli" key generate "$role" > /dev/null
   publisher=fixture
@@ -29,8 +30,8 @@ for role in boot app; do
   printf 'version = 1\nsuite = "tm-dev-mldsa87-sha384-v1"\ngeneration = 1\nvalid_from = 0\nvalid_until = %s\npublisher = "%s"\npublic_key = "%s"\nrevoked_keys = []\nrevoked_manifests = []\n' \
     $(($(date +%s) + 3600)) "$publisher" "$(od -An -v -tx1 "$role.public" | tr -d ' \n')" > "$role-trust.toml"
 done
-pin=$("$cli" base seal-fixture --arch "$arch" --software-mount --kernel "$guest/mailbox/kernel" \
-  --initramfs "$guest/mailbox/initramfs.cpio" --provenance "$guest/mailbox/boot.provenance" \
+pin=$("$cli" base seal-fixture --arch "$arch" --software-mount --kernel "$guest/image/kernel" \
+  --initramfs "$guest/image/initramfs.cpio" --provenance "$guest/image/boot.provenance" \
   --key boot.key base.boot | sed 's/.*sha384://')
 trust='snapshot = "boot-trust.toml"
 publisher = "boot-fixture"
