@@ -1,0 +1,16 @@
+# Small shell tools. Its shell does not find the other tools by name.
+# Before release: add its GPL-2.0 text to licenses and its source to `sources`.
+name = "busybox"
+version = "1.38.0-r0"
+publisher = "tinylabscom"
+memory_mib = 512
+
+alpine = "3.25"
+packages = ["busybox"]
+mirror = "https://github.com/tinylabscom/tinymachines-packs/releases/download/sources"
+licenses = ["licenses/musl"]
+
+[[application]]
+name = "busybox"
+program = "bin/busybox"
+takes_args = true

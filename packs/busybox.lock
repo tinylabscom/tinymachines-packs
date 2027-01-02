@@ -1,0 +1,16 @@
+# Made by `tinymachine package build`, and renewed by its --update. Do not edit.
+request = "alpine 3.25 busybox"
+
+[aarch64]
+disk = "2d68d6f05f4845117d0443018b955c6e4079d80333f4928e75ef818b2cb118f1"
+
+[aarch64.packages]
+"busybox-1.38.0-r13.apk" = "ddae26ba793cbfcea0a9617e116537aa0d79c297b87cf3a9bdf4c56a89e2ff8e"
+"musl-1.2.6-r9.apk" = "0e82253a4e3937157883614bd2f1afc4a7100a0e52c057bddb18c5e5b4af0dd5"
+
+[x86_64]
+disk = "790efdaa6b84068daddff7b4e45f57ecf5aa89bc846c7cfb28bb855cc8a1113a"
+
+[x86_64.packages]
+"busybox-1.38.0-r13.apk" = "c052b732278c0ddae64ae49c1e1c0c0243a2657402a3dbd2028d6e75f24b1c8b"
+"musl-1.2.6-r9.apk" = "abd5638563409610d200098550575d482d8d8da2115052659beed0a4d905f688"
