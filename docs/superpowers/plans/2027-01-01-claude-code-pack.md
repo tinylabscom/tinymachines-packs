@@ -14,7 +14,7 @@ Paths are in `tinylabscom/tinymachines` unless marked `packs:`. Written against 
 
 ## Global Constraints
 
-- Tasks 1, 2 and 8 are done. Task 3 waits for the packs-by-name plan's `run.rs` changes. `package build` merged (PR #59, `5e0fc9f`), so Tasks 9, 5 and 6 can be detailed: re-read its `recipe.rs` and `release/` first and add signatures to those tasks.
+- Tasks 1, 2, 3 and 8 are done; Task 9 is done in tinymachines #83 (in the merge queue on 2027-01-02: confirm it merged). Tasks 5, 6 and 7 remain. Re-read `recipe.rs` and `release/` before starting them.
 - No release, pack or `sources` asset ever holds the Claude Code binary or a disk containing it.
 - Claude Code `2.1.358`, unpatched. Model `claude-sonnet-4-6`. Pack `claude-code`, version `2.1.358-r0`, publisher `tinylabscom`.
 - Prompt at most 16384 bytes of UTF-8; guest request body at most 65495 bytes; 4096 output tokens; one request per run.
@@ -25,7 +25,7 @@ Paths are in `tinylabscom/tinymachines` unless marked `packs:`. Written against 
 - Follow `AGENTS.md`: no AI or tool attribution in commits or pull requests.
 - Each `tinymachines` task ends with `just check` and `just coverage-check` passing; `just deps` unchanged.
 - Publishing, signing and live turns with a real key are the owner's.
-- The pack kernel has no `epoll` today; the Claude pack needs PR #64 (packs on the image kernel) merged before Task 6 boots.
+- The Claude pack needs the image kernel for `epoll`: PR #64, merged.
 
 ## Review Focus
 
@@ -104,12 +104,11 @@ Done, then reverted on PR #57: `package build` writes the disk, so there is no s
 
 ### Task 9: What recipes need for Claude Code (before Tasks 5 and 6)
 
-**Files:** `tinymachines`: `crates/tm-client/src/recipe.rs`, `docs/developers.md` ("Make a pack"). `packs:` `release/{release,publish,unpublished,boot-test}.sh`.
+Done in tinymachines #83 and packs #39.
 
-- [ ] **Step 1:** A recipe takes a tarball from a URL, per architecture, into a destination directory. `Lock` (which rejects unknown fields) gains a field for its digest, and `Recipe::request` includes the source, so a changed source makes the lock stale. Tests: a wrong digest builds nothing; the tarball is not copied to the `mirror`.
-- [ ] **Step 2:** `Recipe::relocate` patches every ELF program whose loader is `/lib/ld-musl-ARCH.so.1`; make it skip files from URL sources. Test: such a program is byte for byte unchanged.
-- [ ] **Step 3:** A recipe says to publish the signed prefix only. Test with a stub `gh`: no upload is a `.tinypack`, a disk or a `.tgz`, and `publish.sh` refuses a draft that holds one. If `package publish` is being designed by then, put this in it.
-- [ ] **Step 4:** The release still builds and boot-tests the whole pack. Commit in each repository.
+- A recipe takes `[[source]]` tables: `into`, and an `aarch64` and an `x86_64` HTTPS URL of a `.tar.gz`. The lock holds each SHA-256. Source files are not relocated, removed or mirrored.
+- For such a recipe `package build` also writes `NAME-ARCH.tinypack-prefix`. The release publishes only the prefixes, the recipe and the lock (`release/assets.sh`).
+- `tests/features/images.feature` is `@images` as a whole, so its scenarios do not count toward coverage.
 
 ---
 
@@ -129,13 +128,13 @@ Done, then reverted on PR #57: `package build` writes the disk, so there is no s
 
 ### Task 6 (`packs:`): The `claude-code` recipe
 
-Do not add `packs/claude-code.toml` to `main` before the `package-build` packs branch has merged: its release scripts handle only packs named in `release/packs.txt`. Do not list `claude-code` there before Task 9 Step 3 is merged, or the release would offer the whole pack.
+`tinymachines-packs` `main` requires `python`, `boot`, `arm`, `mac` and `index`. `boot` builds every `packs/*.toml` and runs its test on `x86_64` with no key, and `arm` and `mac` must make the same disks. Move `release/tinymachines.rev` to a commit with #83 first. Do not add `claude-code` to `release/packs.txt` before Task 7 is cleared.
 
 **Files:** Create `packs/claude-code.{toml,lock,test}`, `packs/claude-code/tm-claude.c` (moved from `claude-code/`, with its test), licence texts. Modify `README.md`.
 
 - [ ] **Step 1:** Point `tm-claude.c` at the musl loader where the recipe puts it (`ld-musl-{aarch64,x86_64}.so.1`). Run its test.
 - [ ] **Step 2:** Build the entrypoint tarball reproducibly (pinned Zig 0.16.0) and publish it from the release.
-- [ ] **Step 3:** Recipe: `name = "claude-code"`, `version = "2.1.358-r0"`, `memory_mib = 512`, Alpine `musl`, the two tarballs, prefix only. Applications `claude` and `version` (`--version`), neither taking arguments or `env`. The boot test expects `2.1.358 (Claude Code)`.
+- [ ] **Step 3:** Recipe: `name = "claude-code"`, `version = "2.1.358-r0"`, `memory_mib = 512`, Alpine `musl`, Anthropic's tarballs and our entrypoint as `[[source]]` tables (which makes the release publish the prefix only). The npm tarballs unpack to `package/claude` below `into`. Applications `claude` and `version` (`--version`), neither taking arguments or `env`. The boot test expects `2.1.358 (Claude Code)`.
 - [ ] **Step 4:** Repeat Task 8's capture with the musl binary; check both disks are under 512 MiB. If the musl build does not run, stop and say so; the fallback is Debian glibc as more pinned downloads.
 - [ ] **Step 5:** README: what is downloaded from whom, Anthropic's terms, and that sharing a sealed machine redistributes the binary. Commit; open a PR.
 

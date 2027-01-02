@@ -71,7 +71,8 @@ Anthropic's software under Anthropic's terms, billed to the user's key.
   `@anthropic-ai/claude-code-linux-{arm64,x64}-musl` unchanged. The builder never
   rewrites a file that came from a URL, and the loader is named on the command line.
 - Each musl binary needs only `libc.musl-ARCH.so.1` (read from the ELF headers of
-  2.1.358, not yet run). musl is MIT, so there is no source to publish for it.
+  2.1.358). On `aarch64` the binary from a source booted in a VM and printed its
+  version through the musl loader (2027-01-02); `x86_64` was not booted. musl is MIT, so there is no source to publish for it.
 - Applications `claude`, our entrypoint, and `version` (the same program with
   `--version`, so a release can be boot-tested without a key). No user arguments or `--env`.
 - 2.1.358 (owner, 2027-01-01), for a smaller disk. The host check was captured from
@@ -126,7 +127,7 @@ user's key. That is the same grant project builds give today.
 
 | | Limit |
 | --- | --- |
-| Software disk | 512 MiB, the existing maximum. The 2.1.358 musl binary is 326 MiB on `aarch64` and 302 MiB on `x86_64`; the disks are not built yet |
+| Software disk | 512 MiB, the existing maximum. The 2.1.358 musl binary is 326 MiB on `aarch64` and 302 MiB on `x86_64`. Trial packs holding it and Python, 354 to 381 MB, built within the limit |
 | Guest memory | default and minimum 512 MiB, so `--memory-mib` is only needed to go higher |
 | Host disk, first run | about 200 MB downloaded, a pack of about 0.5 GB and a sealed machine of about 0.5 GB |
 
