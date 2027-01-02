@@ -224,7 +224,7 @@ a run can sign. [`release/new-key.sh`](release/new-key.sh) replaces the key.
 The recipes in this repository are under the [Apache License 2.0](LICENSE). The
 software they package keeps its own licenses.
 
-The disk holds no GPL or LGPL library. `readline`, `libgcc` and `libstdc++` are left
+The Python disk holds no GPL or LGPL library. `readline`, `libgcc` and `libstdc++` are left
 out, with the one Python module and the one library that need them. `xz-libs` lists
 GPL terms for XZ Utils as a whole; the disk has only its `liblzma`, which is 0BSD.
 The other packages are permissive, and SQLite is public domain.
@@ -237,6 +237,13 @@ none of them. Their source is in the same release: `e2fsprogs-1.47.4.tar.gz` and
 `util-linux-2.42.4.tar.xz` (for `libblkid`), and `patchelf-0.18.0.tar.gz`. The
 first two come with the Alpine recipe and
 patches that built it (`alpine-NAME-recipe-COMMIT.tar.gz`).
+
+The `busybox` and `node` disks do hold GPL software. BusyBox is GPL-2.0. Node also
+holds `libgcc` and `libstdc++`, under the GPL with the GCC Runtime Library Exception,
+and Mozilla's certificates, under the MPL 2.0. Their source is in the `sources`
+release, each with its Alpine recipe and patches: `busybox-1.38.0.tar.bz2`,
+`gcc-15.2.0.tar.xz` and `ca-certificates-20261020.tar.bz2`. Where `zstd` offers a
+choice, we take its BSD license.
 
 ## Common commands
 

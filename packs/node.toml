@@ -1,15 +1,35 @@
 # Hashes of the packages and disks are in node.lock; released packs are in index-v1.toml.
 # Node.js. Number and date formatting (`Intl`) fails: the builder does not move ICU's data path.
-# Before release: add the GPL texts for libgcc, libstdc++ and busybox, and their sources.
+# libgcc, libstdc++ and busybox are GPL: their source is in the `sources` release.
 name = "node"
-version = "0-r0"
+version = "26.15.1-r0"
 publisher = "tinylabscom"
 memory_mib = 512
 
 alpine = "3.25"
 packages = ["nodejs", "icu-data-en", "busybox-binsh"]
 mirror = "https://github.com/tinylabscom/tinymachines-packs/releases/download/sources"
-licenses = ["licenses/musl"]
+licenses = [
+  "licenses/ada",
+  "licenses/brotli",
+  "licenses/busybox",
+  "licenses/c-ares",
+  "licenses/ca-certificates",
+  "licenses/gcc",
+  "licenses/hdrhistogram-c",
+  "licenses/icu",
+  "licenses/libffi",
+  "licenses/llhttp",
+  "licenses/musl",
+  "licenses/nghttp2",
+  "licenses/nodejs",
+  "licenses/openssl",
+  "licenses/simdjson",
+  "licenses/simdutf",
+  "licenses/sqlite",
+  "licenses/zlib",
+  "licenses/zstd",
+]
 
 [[application]]
 name = "node"

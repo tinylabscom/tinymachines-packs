@@ -2,7 +2,7 @@
 request = "alpine 3.25 nodejs icu-data-en busybox-binsh"
 
 [aarch64]
-disk = "cbc1ba17ceebe449fd16ed0a6663d1f6c90c11a317dde2ce78a8e61faabbb89a"
+disk = "806b2771e1cdda116caa10d5952ca1fdc712f2dffcc45168d4d681eb9c928b78"
 
 [aarch64.packages]
 "ada-libs-4.1.1-r0.apk" = "96b2130ffb78e1d670b16a7cc4c564edc49f38c226c26a9821e4a3061825d859"
@@ -30,7 +30,7 @@ disk = "cbc1ba17ceebe449fd16ed0a6663d1f6c90c11a317dde2ce78a8e61faabbb89a"
 "zstd-libs-1.6.0-r1.apk" = "550368c84713ae0b199e2acdeb2151310b97688f2c8cc89f71ffa8870dc03d30"
 
 [x86_64]
-disk = "74cde0d92de3dc8bf0f874b325f582f1d136b47ec8bb7a144e34eab41327d9af"
+disk = "21e4a669c35f4f40bc53d91fe34da1db0dcb91d06217c96d1828ab67bde388e5"
 
 [x86_64.packages]
 "ada-libs-4.1.1-r0.apk" = "a58d8e83b8311bf5a703aa5acdafc130ed2680c81cda27c582b62f066d6293a0"
