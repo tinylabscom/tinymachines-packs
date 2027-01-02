@@ -51,7 +51,8 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/local/libexec/packs-watch
-ExecStopPost=-/usr/bin/systemctl stop packs-boot.service
+# A watcher that was stopped leaves its boot test running.
+ExecStopPost=/bin/sh -c 'if systemctl -q is-active packs-boot.service; then systemctl stop packs-boot.service; fi'
 TimeoutStartSec=infinity
 UNIT
 cat > /etc/systemd/system/packs-watch.timer << 'UNIT'
