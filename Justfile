@@ -14,6 +14,10 @@ build ARCH DISK:
 release:
     gh workflow run release.yml --ref main
 
+# Rewrite index-v1.toml from the published releases that each NAME/VERSION names
+index:
+    ./index.sh
+
 # Show recent workflow runs
 runs:
     gh run list --limit 10

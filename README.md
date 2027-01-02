@@ -85,6 +85,15 @@ block gives a read error, never changed data.
 **What a pack cannot do.** It does not choose the program that runs, open the network,
 carry credentials or change another pack. Your program decides whether to use it.
 
+## The list
+
+[`index-v1.toml`](index-v1.toml) on `main` is how `tinymachine` finds official packs:
+it reads it to fetch a pack by name, and installs only a file that has the listed size
+and digest and the official signature. After publishing a release, run `just index`
+and send the change as a pull request; `tinymachine` moves an installed pack to a
+higher version only. A pack that older `tinymachine` releases or their bases cannot
+run belongs in a new `index-v2.toml`, leaving `index-v1.toml` with what they can.
+
 ## Install a pack
 
 ```sh
@@ -112,9 +121,8 @@ Then seal it into a machine with a Linux program you compiled:
 tinymachine package seal --program app --base disk-packs --pack python app.tinymachine
 ```
 
-`just builder` in TinyMachines sets up the `disk-packs` base, on Apple Silicon. On
-Linux, make one with `tinymachine base seal-fixture --software-mount` and name it in
-`owner-build.toml`. To run the machine from a config file, add a `[[packs]]` entry
+The first `tinymachine machine run --pack` sets up the `disk-packs` base on Apple
+Silicon and on Linux with KVM, as `just builder` in TinyMachines does on a Mac. To run the machine from a config file, add a `[[packs]]` entry
 with the publisher's trust; the
 [TinyMachines README](https://github.com/tinylabscom/tinymachines#readme) shows both.
 
@@ -237,6 +245,7 @@ and `build` need [`gh`](https://cli.github.com) or `git` signed in to GitHub:
 | `just` | Lists the commands |
 | `just check [DIR]` | Builds and checks both disks, keeping them in the new directory `DIR` if given |
 | `just build ARCH DISK` | Builds the disk for `aarch64` or `x86_64` as the new file `DISK` |
+| `just index` | Rewrites `index-v1.toml` from the releases each pack's `VERSION` names |
 | `just release` | Starts the **Release disks** workflow; signing still waits for approval |
 | `just runs` | Shows recent workflow runs |
 | `just main` | Switches to `main` and pulls |
